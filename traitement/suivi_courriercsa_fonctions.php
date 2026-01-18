@@ -7,8 +7,8 @@ $items_par_page = 5; // Variable globale pour la pagination
 function validateSuiviData($data) {
     $errors = [];
 
-    if (empty($data['id_courrier'])) {
-        $errors['id_courrier'] = "L'ID du courrier est requis";
+    if (empty($data['id_courriercsa'])) {
+        $errors['id_courriercsa'] = "L'ID du courrier est requis";
     }
 
     if (empty($data['destinataire'])) {
@@ -28,7 +28,7 @@ function ajouterSuivi($mysqli, $data) {
     }
 
     $query = "INSERT INTO suivi_courriercsa 
-             (id_courrier, destinataire, statut_1, statut_2, statut_3) 
+             (id_courriercsa, destinataire, statut_1, statut_2, statut_3) 
              VALUES (?, ?, ?, ?, ?)";
     
     $stmt = $mysqli->prepare($query);
@@ -37,7 +37,7 @@ function ajouterSuivi($mysqli, $data) {
     }
 
     $stmt->bind_param("issss", 
-        $data['id_courrier'],
+        $data['id_courriercsa'],
         $data['destinataire'],
         $data['statut_1'],
         $data['statut_2'],
@@ -55,7 +55,7 @@ function ajouterSuivi($mysqli, $data) {
 function getSuivi($mysqli, $id_suivi) {
     $query = "SELECT s.*, c.Numero_Courrier, c.date, c.Objet, c.Expediteur 
              FROM suivi_courriercsa s 
-             JOIN courrier c ON s.id_courrier = c.id_courrier
+             JOIN courriercsa c ON s.id_courriercsa = c.id_courriercsa
              WHERE s.id_suivi = ?";
     
     $stmt = $mysqli->prepare($query);
@@ -82,7 +82,7 @@ function getSuivis($mysqli, $page = 1, $filters = []) {
     $query = "SELECT SQL_CALC_FOUND_ROWS s.*, 
              c.Numero_Courrier, c.date, c.Objet, c.Expediteur, c.Nature, c.Type
              FROM suivi_courriercsa s
-             JOIN courrier c ON s.id_courrier = c.id_courrier";
+             JOIN courriercsa c ON s.id_courriercsa = c.id_courriercsa";
 
     $where = [];
     $params = [];
@@ -182,7 +182,7 @@ function modifierSuivi($mysqli, $id_suivi, $data) {
     }
 
     $query = "UPDATE suivi_courriercsa SET 
-             id_courrier = ?, 
+             id_courriercsa = ?, 
              destinataire = ?, 
              statut_1 = ?, 
              statut_2 = ?, 
@@ -195,7 +195,7 @@ function modifierSuivi($mysqli, $id_suivi, $data) {
     }
 
     $stmt->bind_param("issssi", 
-        $data['id_courrier'],
+        $data['id_courriercsa'],
         $data['destinataire'],
         $data['statut_1'],
         $data['statut_2'],
@@ -230,7 +230,7 @@ function supprimerSuivi($mysqli, $id_suivi) {
 
 // Obtenir la liste des courriers pour les select
 function getCourriersForSelect($mysqli) {
-    $query = "SELECT id_courrier, Numero_Courrier, Objet FROM courriercsa ORDER BY date DESC";
+    $query = "SELECT id_courriercsa, Numero_Courrier, Objet FROM courriercsa ORDER BY date DESC";
     $result = $mysqli->query($query);
 
     $courriers = [];
@@ -250,7 +250,32 @@ function getStatutsPossibles() {
         'DI' => 'DI',
         'DST' => 'DST',
         'DMG' => 'DMG', 
-        'CHRONO' => 'CHRONO', 
+        'C_COOP' => 'C_COOP',
+        'AC' => 'AC',
+        'CELL_S_C_Q' => 'CELL_S_C_Q',
+        'CELL_PASS_MAR' => 'CELL_PASS_MAR',
+        'A_I' => 'A_I',
+        'A_P' => 'A_P',
+        'C_C_I' => 'C_C_I', 
+        'C_COM' => 'C_COM', 
+        'CELL_JURI' => 'CELL_JURI',
+        'U_S' => 'U_S',
+        'B_C' => 'B_C', 
+        'BAD' => 'BAD',
+        'BAP' => 'BAP',
+        'DB' => 'DB',
+        'DE' => 'DE',
+        'DACS' => 'DACS',
+        'DCU' => 'DCU',
+        'DRU' => 'DRU', 
+        'BAP' => 'BAP',
+        'DB' => 'DB',
+        'DE' => 'DE',
+        'DCH' => 'DCH',
+        'CONSEILLER' => 'CONSEILLER',
+        'DIRECTEUR' => 'DIRECTEUR',
+        'CHRONO' => 'CHRONO'
+       
     ];
 }
 
@@ -258,21 +283,39 @@ function getStatutsPossibles() {
 function getStatusBadgeClass($statut) {
     switch ($statut) {
         case 'CSA':
+        case 'DIRECTEUR':
+        case 'CONSEILLER':
             return 'success';
         case 'CHRONO':
             return 'info';
         case 'DA':
+        case 'DACS':
+        case 'DCU':
+        case 'DRU':
             return 'warning';
         case 'ACP':
+        case 'A_I':
+        case 'A_P':
+        case 'C_C_I':
+        case 'C_COM':
             return 'primary';
         case 'DI':
+        case 'DCH':
+        case 'B_C':
+        case 'BAD':
+        case 'BAP':
+        case 'DB':
+        case 'DE':
+        case 'CELL_S_C_Q':
+        case 'CELL_PASS_MAR':
+        case 'CELL_JURI':
             return 'danger text-white';
         case 'DST':
             return 'secondary';
         case 'DMG':
             return 'dark text-white';
         default:
-            return 'light text-dark';
+            return 'primary text-white'; // Classe par défaut
     }
 }
 

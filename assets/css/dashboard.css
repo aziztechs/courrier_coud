@@ -1,0 +1,416 @@
+/* Dashboard Bureau Courrier - Styles spécifiques */
+
+:root {
+    --primary-color: #2c3e50;
+    --secondary-color: #3498db;
+    --success-color: #27ae60;
+    --info-color: #2980b9;
+    --warning-color: #f39c12;
+    --danger-color: #e74c3c;
+    --light-bg: #f8f9fa;
+    --dark-bg: #343a40;
+    --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    --hover-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+body {
+    background-color: #f5f7fa;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #333;
+    min-height: 100vh;
+}
+
+/* HEADER MODIFIÉ - HAUTEUR RÉDUITE */
+.dashboard-header {
+    background: linear-gradient(135deg, var(--primary-color) 0%, #1a2530 100%);
+    color: white;
+    padding: 1.2rem 0; /* Réduit de 2rem à 1.2rem */
+    margin-bottom: 1.5rem; /* Réduit de 2rem à 1.5rem */
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* Titre principal plus compact */
+.dashboard-header h1 {
+    font-size: 1.8rem; /* Réduit pour s'adapter à la hauteur */
+    margin-bottom: 0.5rem;
+}
+
+.dashboard-header h1 i {
+    font-size: 1.8rem; /* Taille d'icône ajustée */
+}
+
+.welcome-text {
+    font-size: 1rem; /* Légèrement réduit */
+    opacity: 0.9;
+    margin-bottom: 0;
+}
+
+.user-info-section {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 0.8rem 1rem; /* Padding réduit */
+    border-radius: 10px;
+    backdrop-filter: blur(10px);
+}
+
+.user-info-section p {
+    margin-bottom: 0;
+    line-height: 1.4;
+}
+
+.user-info-section small {
+    font-size: 0.85rem;
+}
+
+/* FIN DES MODIFICATIONS DU HEADER */
+
+.stat-card {
+    border: none;
+    border-radius: 15px;
+    transition: all 0.3s ease;
+    box-shadow: var(--card-shadow);
+    overflow: hidden;
+    height: 100%;
+    position: relative;
+    min-height: 140px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.stat-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--hover-shadow);
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 5px;
+}
+
+.stat-card.bg-primary::before { background: var(--secondary-color); }
+.stat-card.bg-success::before { background: #2ecc71; }
+.stat-card.bg-info::before { background: #3498db; }
+.stat-card.bg-warning::before { background: #f1c40f; }
+.stat-card.bg-secondary::before { background: #7f8c8d; }
+.stat-card.bg-danger::before { background: #c0392b; }
+
+.stat-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.card-title {
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    opacity: 0.9;
+    margin-bottom: 0.5rem;
+}
+
+.stat-number {
+    font-size: 2.2rem;
+    font-weight: 700;
+    margin-bottom: 0;
+}
+
+.trend-indicator {
+    font-size: 0.85rem;
+    padding: 2px 8px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.dashboard-section {
+    background: white;
+    border-radius: 15px;
+    box-shadow: var(--card-shadow);
+    margin-bottom: 2rem;
+    overflow: hidden;
+}
+
+.section-header {
+    background: linear-gradient(135deg, var(--primary-color) 0%, #2c3e50 100%);
+    color: white;
+    padding: 1.2rem 1.5rem;
+    border-bottom: none;
+}
+
+.section-header h5 {
+    margin: 0;
+    font-weight: 600;
+}
+
+.section-header i {
+    margin-right: 10px;
+}
+
+.table-responsive {
+    border-radius: 0 0 15px 15px;
+    overflow: hidden;
+}
+
+.table th {
+    background-color: var(--light-bg);
+    border: none;
+    font-weight: 600;
+    color: var(--primary-color);
+    padding: 1rem;
+    white-space: nowrap;
+}
+
+.table td {
+    padding: 1rem;
+    border-bottom: 1px solid #eee;
+    vertical-align: middle;
+}
+
+.table tr:hover {
+    background-color: #f8f9fa;
+}
+
+.badge-custom {
+    padding: 0.35em 0.65em;
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+.badge-arrive { background: var(--success-color); }
+.badge-depart { background: var(--info-color); }
+.badge-interne { background: var(--warning-color); }
+.badge-externe { background: var(--secondary-color); }
+
+.btn-action {
+    padding: 0.3rem 0.8rem;
+    border-radius: 8px;
+    transition: all 0.3s;
+    border: none;
+}
+
+.btn-action:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.chart-container {
+    padding: 1.5rem;
+    height: 300px;
+    position: relative;
+}
+
+.urgent-item {
+    padding: 1rem;
+    border-left: 4px solid var(--danger-color);
+    background: rgba(231, 76, 60, 0.05);
+    margin-bottom: 0.5rem;
+    border-radius: 8px;
+}
+
+.urgent-item:last-child {
+    margin-bottom: 0;
+}
+
+.urgent-title {
+    font-weight: 600;
+    color: var(--danger-color);
+}
+
+.urgent-date {
+    font-size: 0.85rem;
+    color: #6c757d;
+}
+
+.dashboard-summary {
+    background: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    box-shadow: var(--card-shadow);
+    margin-bottom: 2rem;
+}
+
+.summary-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid #eee;
+}
+
+.summary-item:last-child {
+    border-bottom: none;
+}
+
+.no-data {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: #6c757d;
+}
+
+.no-data i {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    opacity: 0.3;
+}
+
+.error-alert {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+    max-width: 400px;
+}
+
+/* Animations */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.stat-card {
+    animation: fadeInUp 0.5s ease forwards;
+    opacity: 0;
+}
+
+.stat-card:nth-child(1) { animation-delay: 0.1s; }
+.stat-card:nth-child(2) { animation-delay: 0.2s; }
+.stat-card:nth-child(3) { animation-delay: 0.3s; }
+.stat-card:nth-child(4) { animation-delay: 0.4s; }
+.stat-card:nth-child(5) { animation-delay: 0.5s; }
+.stat-card:nth-child(6) { animation-delay: 0.6s; }
+
+/* Responsive - Ajustements pour le header réduit */
+@media (max-width: 768px) {
+    .dashboard-header {
+        padding: 1rem 0; /* Plus compact sur mobile */
+        margin-bottom: 1.2rem;
+    }
+    
+    .dashboard-header h1 {
+        font-size: 1.5rem;
+        margin-bottom: 0.3rem;
+    }
+    
+    .welcome-text {
+        font-size: 0.9rem;
+    }
+    
+    .user-info-section {
+        padding: 0.6rem 0.8rem;
+        margin-top: 0.5rem;
+    }
+    
+    .user-info-section p {
+        font-size: 0.9rem;
+    }
+    
+    .user-info-section small {
+        font-size: 0.8rem;
+    }
+    
+    .stat-number {
+        font-size: 1.8rem;
+    }
+    
+    .stat-icon {
+        width: 50px;
+        height: 50px;
+        font-size: 1.5rem;
+    }
+    
+    .chart-container {
+        height: 250px;
+    }
+    
+    .section-header {
+        padding: 1rem;
+    }
+    
+    .section-header h5 {
+        font-size: 1rem;
+    }
+    
+    .table th, .table td {
+        padding: 0.75rem;
+        font-size: 0.9rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .dashboard-header h1 {
+        font-size: 1.3rem;
+    }
+    
+    .welcome-text {
+        font-size: 0.85rem;
+    }
+    
+    .stat-number {
+        font-size: 1.5rem;
+    }
+    
+    .card-title {
+        font-size: 0.8rem;
+    }
+    
+    .user-info-section {
+        text-align: center;
+        width: 100%;
+        margin-top: 0.8rem;
+    }
+}
+
+/* Scrollbar personnalisée */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
+
+/* États de chargement */
+.loading {
+    position: relative;
+    overflow: hidden;
+}
+
+.loading::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    animation: loading 1.5s infinite;
+}
+
+@keyframes loading {
+    0% { left: -100%; }
+    100% { left: 100%; }
+}

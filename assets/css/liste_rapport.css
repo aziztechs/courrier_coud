@@ -1,0 +1,121 @@
+.card {
+    border-radius: 10px;
+    border: none;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+}
+.card-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 10px 10px 0 0 !important;
+    padding: 1.2rem 1.5rem;
+}
+.stat-card {
+    background: white;
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    border-left: 4px solid #667eea;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+.stat-card.arrive {
+    border-left-color: #10b981;
+}
+.stat-card.depart {
+    border-left-color: #3b82f6;
+}
+.stat-card.interne {
+    border-left-color: #f59e0b;
+}
+.stat-card.externe {
+    border-left-color: #ef4444;
+}
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1;
+}
+.stat-label {
+    color: #6b7280;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+.table th {
+    background-color: #f8f9fa;
+    border-top: none;
+    font-weight: 600;
+    color: #374151;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+}
+.badge-arrive {
+    background-color: #10b981;
+    color: white;
+}
+.badge-depart {
+    background-color: #3b82f6;
+    color: white;
+}
+.badge-interne {
+    background-color: #f59e0b;
+    color: white;
+}
+.badge-externe {
+    background-color: #ef4444;
+    color: white;
+}
+.chart-container {
+    height: 300px;
+    margin-top: 20px;
+}
+.nav-tabs .nav-link {
+    border: none;
+    color: #6b7280;
+    font-weight: 500;
+    padding: 0.75rem 1.5rem;
+}
+.nav-tabs .nav-link.active {
+    color: #667eea;
+    border-bottom: 3px solid #667eea;
+    background: transparent;
+}
+.export-buttons .btn {
+    border-radius: 8px;
+    padding: 0.5rem 1.5rem;
+    font-weight: 500;
+}
+.form-select, .form-control {
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    padding: 0.625rem 1rem;
+}
+.form-select:focus, .form-control:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+.filter-section {
+    background: white;
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+.pagination {
+    margin-bottom: 0;
+}
+.page-link {
+    color: #667eea;
+    border: 1px solid #e5e7eb;
+}
+.page-item.active .page-link {
+    background-color: #667eea;
+    border-color: #667eea;
+}
+.page-item.disabled .page-link {
+    color: #9ca3af;
+}
+.pagination-info {
+    font-size: 0.9rem;
+    color: #6b7280;
+}

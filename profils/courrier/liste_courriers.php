@@ -17,11 +17,9 @@ include('../../activite.php');
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>COUD: GESTION_COURRIER</title>
-    <link rel="shortcut icon" href="log.gif" type="image/x-icon">
-    <link rel="icon" href="log.gif" type="image/x-icon">
-    <link rel="stylesheet" href="css/form.css" />
-    <link rel="stylesheet" href="../../assets/css/usersliste.css" />
+    <title>COUD: GESTION DES COURRIERS</title>
+    <link rel="shortcut icon" href="/courrier_coud/assets/images/log.gif" type="image/x-icon">
+    <link rel="icon" href="/courrier_coud/assets/images/log.gif" type="image/x-icon">
     
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -29,121 +27,107 @@ include('../../activite.php');
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- SweetAlert2 -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
-    <!-- Flatpickr -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-    <style>
-        .filter-card {
-            background: #f8f9fa;
-            border-radius: 8px;
-            padding: 15px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-        .filter-row {
-            display: flex;
-            align-items: flex-end;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-        .filter-group {
-            flex: 1;
-            min-width: 100px;
-        }
-        .filter-group-date {
-            flex: 1;
-            min-width: 150px;
-        }
-        .action-btn {
-            width: 40px;
-            height: 30px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .btn-action {
-            padding: 0.25rem 0.5rem;
-            font-size: 0.875rem;
-        }
-        .table-actions {
-            white-space: nowrap;
-        }
-        .btn-action:disabled {
-            opacity: 0.65;
-            cursor: not-allowed;
-        }
-    </style>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="../../assets/css/liste.css">
 </head>
 
 <body>
     <?php include('../../head.php'); ?>
     
-    <div class="info-banner text-white d-flex justify-content-center align-items-center"
-         style="height: 140px; background-color: #0056b3;">
-        <div class="welcome-text"></div>
-        <div class="user-info-section">
-            <p class="lead">Espace Administration : Gestion des Courriers !<br>
-                <span>
-                    (<?= htmlspecialchars($_SESSION['Prenom'] . ' ' . htmlspecialchars($_SESSION['Nom']) . ' - ' . htmlspecialchars($_SESSION['Fonction'])) ?>)
-                </span>
-            </p>
+    <!-- Header moderne -->
+    <div class="dashboard-header">
+        <div class="container-fluid py-3">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h1 class="mb-2"><i class="fas fa-envelope me-2"></i>Gestion des Courriers</h1>
+                    <div class="welcome-text">Liste complète des courriers - Bureau Courrier</div>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <div class="user-info-section d-inline-block">
+                        <p class="mb-0">
+                            <i class="fas fa-user-circle me-2"></i>
+                            <strong><?= htmlspecialchars($_SESSION['Prenom'] . ' ' . $_SESSION['Nom']) ?></strong>
+                            <br>
+                            <small><?= htmlspecialchars($_SESSION['Fonction']) ?></small>
+                        </p>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
-    <?php if (isset($_SESSION['message'])): ?>
-        <div class="alert alert-<?= $_SESSION['message_type'] ?> alert-dismissible fade show">
-            <?= $_SESSION['message'] ?>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-        <?php unset($_SESSION['message'], $_SESSION['message_type']); ?>
-    <?php endif; ?>
-
-    <div class="container-table col-md-12 mt-4">
-        <div class="card">
-            <div class="card-header bg-primary d-flex justify-content-between align-items-center text-white">
-                <h1 class="text-center m-0"><i class="fas fa-envelope me-2"></i>LISTE DES COURRIERS</h1>
+    <div class="container-fluid">
+        <?php if (isset($_SESSION['message'])): ?>
+            <div class="alert alert-<?= $_SESSION['message_type'] ?> alert-modern alert-dismissible fade show">
                 <div class="d-flex align-items-center">
-                    <span class="badge bg-light text-dark me-3"><?= $totalCourriers ?> résultat(s)</span>
-                    <a href="ajouter_courrier.php" class="btn btn-sm btn-dark text-white">
-                        <i class="fas fa-plus-circle me-1"></i> ATOUTER COURRIER
+                    <i class="fas <?= $_SESSION['message_type'] == 'success' ? 'fa-check-circle' : ($_SESSION['message_type'] == 'danger' ? 'fa-exclamation-circle' : 'fa-info-circle') ?> me-3"></i>
+                    <div><?= $_SESSION['message'] ?></div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            <?php unset($_SESSION['message'], $_SESSION['message_type']); ?>
+        <?php endif; ?>
+
+        <div class="main-card">
+            <div class="card-header-modern d-flex justify-content-between align-items-center">
+                <div>
+                    <h1><i class="fas fa-list me-2"></i>Liste des Courriers</h1>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <span class="badge-count">
+                        <i class="fas fa-database me-1"></i><?= $totalCourriers ?> courrier(s)
+                    </span>
+                    <a href="ajouter_courrier.php" class="btn btn-add">
+                        <i class="fas fa-plus-circle me-2"></i>Ajouter Courrier
                     </a>
                 </div>
             </div>
             
             <div class="card-body">
                 <!-- Filtres -->
-                <div class="filter-card mb-4">
+                <div class="filter-card">
                     <form method="get" action="liste_courriers.php">
-                        
                         <div class="filter-row">
-                            <div class="filter-group" style="flex: 4;">
-                                <label for="search" class="form-label small">Recherche</label>
+                            <div class="filter-group" style="flex: 3;">
+                                <label for="search">Rechercher</label>
                                 <div class="input-group">
+                                    <span class="input-group-text bg-light">
+                                        <i class="fas fa-search"></i>
+                                    </span>
                                     <input type="text" class="form-control" id="search" name="search" 
                                         value="<?= htmlspecialchars($search_term) ?>" 
-                                        placeholder="N°, Nature, Type, Expéditeur...">
-                                    <button type="submit" class="btn btn-primary action-btn">
-                                        <i class="fas fa-search"></i>
-                                    </button>
+                                        placeholder="N° courrier, nature, type, expéditeur...">
                                 </div>
                             </div>
                             
                             <div class="filter-group-date">
-                                <label for="date_debut" class="form-label small">Date début</label>
-                                <input type="date" class="form-control" id="date_debut" name="date_debut" 
-                                    value="<?= htmlspecialchars($date_debut) ?>">
+                                <label for="date_debut">Date début</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light">
+                                        <i class="fas fa-calendar-alt"></i>
+                                    </span>
+                                    <input type="date" class="form-control" id="date_debut" name="date_debut" 
+                                        value="<?= htmlspecialchars($date_debut) ?>">
+                                </div>
                             </div>
                             
                             <div class="filter-group-date">
-                                <label for="date_fin" class="form-label small">Date fin</label>
-                                <input type="date" class="form-control" id="date_fin" name="date_fin" 
-                                    value="<?= htmlspecialchars($date_fin) ?>">
+                                <label for="date_fin">Date fin</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light">
+                                        <i class="fas fa-calendar-alt"></i>
+                                    </span>
+                                    <input type="date" class="form-control" id="date_fin" name="date_fin" 
+                                        value="<?= htmlspecialchars($date_fin) ?>">
+                                </div>
                             </div>
                             
-                            <div class="filter-group d-flex gap-2">
-                                <button type="submit" class="btn btn-primary">
-                                    <i class="fas fa-filter me-1"></i>
+                            <div class="filter-group d-flex gap-2" style="flex: 0 0 auto;">
+                                <button type="submit" class="btn btn-filter">
+                                    <i class="fas fa-filter me-2"></i>Filtrer
                                 </button>
-                                <a href="liste_courriers.php" class="btn btn-outline-secondary">
-                                    <i class="fas fa-sync-alt me-1"></i>
+                                <a href="liste_courriers.php" class="btn btn-reset">
+                                    <i class="fas fa-redo me-2"></i>Réinitialiser
                                 </a>
                             </div>
                         </div>
@@ -152,88 +136,114 @@ include('../../activite.php');
                 
                 <!-- Tableau -->
                 <div class="table-responsive">
-                    <table class="table table-striped table-hover table-bordered">
-                        <thead class="table-primary">
+                    <table class="table table-custom">
+                        <thead>
                             <tr>
                                 <th class="text-center">N° Courrier</th>
                                 <th class="text-center">Date</th>
-                                <th class="text-center">Objet</th>
+                                <th>Objet</th>
                                 <th class="text-center">Nature</th>
                                 <th class="text-center">Type</th>
-                                <th class="text-center">Voir</th>
                                 <th class="text-center">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if (empty($courriers)): ?>
                                 <tr>
-                                    <td colspan="7" class="text-center py-4">
-                                        <div class="alert alert-info m-0">Aucun courrier trouvé.</div>
+                                    <td colspan="6" class="empty-state">
+                                        <i class="fas fa-envelope-open-text"></i>
+                                        <p>Aucun courrier trouvé</p>
                                     </td>
                                 </tr>
                             <?php else: ?>
                                 <?php foreach ($courriers as $courrier): ?>
                                     <tr>
-                                        <td class="text-center"><?= htmlspecialchars($courrier['Numero_Courrier']) ?></td>
-                                        <td class="text-nowrap"><?= date('d/m/Y', strtotime($courrier['date'])) ?></td>
-                                        <td class="text-center"><?= htmlspecialchars($courrier['Objet']) ?></td>
+                                        <td class="text-center fw-bold">
+                                            <?= htmlspecialchars($courrier['Numero_Courrier']) ?>
+                                        </td>
+                                        <td class="text-center text-nowrap">
+                                            <small class="text-muted">
+                                                <?= date('d/m/Y', strtotime($courrier['date'])) ?>
+                                            </small>
+                                        </td>
+                                        <td>
+                                            <div class="fw-medium"><?= htmlspecialchars(substr($courrier['Objet'], 0, 50)) ?></div>
+                                            <?php if (strlen($courrier['Objet']) > 50): ?>
+                                                <small class="text-muted">...</small>
+                                            <?php endif; ?>
+                                        </td>
                                         <td class="text-center">
                                             <?php if ($courrier['Nature'] == 'arrive'): ?>
-                                                <span class="badge bg-success">Arrivée</span>
+                                                <span class="badge-custom badge-arrive">
+                                                    <i class="fas fa-download me-1"></i>Arrivée
+                                                </span>
                                             <?php else: ?>
-                                                <span class="badge bg-info text-dark">Départ</span>
+                                                <span class="badge-custom badge-depart">
+                                                    <i class="fas fa-upload me-1"></i>Départ
+                                                </span>
                                             <?php endif; ?>
                                         </td>
                                         <td class="text-center">
                                             <?php if ($courrier['Type'] == 'interne'): ?>
-                                                <span class="badge bg-warning text-dark">Interne</span>
+                                                <span class="badge-custom badge-interne">
+                                                    <i class="fas fa-home me-1"></i>Interne
+                                                </span>
                                             <?php else: ?>
-                                                <span class="badge bg-secondary">Externe</span>
+                                                <span class="badge-custom badge-externe">
+                                                    <i class="fas fa-globe me-1"></i>Externe
+                                                </span>
                                             <?php endif; ?>
                                         </td>
-                                         <td class="text-center">
-                                            <a href="view_courrier.php?id=<?= $courrier['id_courrier'] ?>" class="btn btn-sm btn-primary">
-                                                <i class="fas fa-eye"></i>
-                                            </a>
-                                        </td>
-                                        <td class="table-actions text-center">
-                                            <!-- Bouton Modifier - Désactivé si le courrier a un suivi -->
-                                            <a href="modifier_courrier.php?id=<?= $courrier['id_courrier'] ?>" 
-                                            class="btn btn-sm btn-warning btn-action <?= $courrier['has_suivi'] ? 'disabled' : '' ?>"
-                                            title="Modifier"
-                                            <?= $courrier['has_suivi'] ? 'onclick="return false;"' : '' ?>>
-                                                <i class="fas fa-edit"></i>
-                                            </a>
-                                            
-                                            <!-- Bouton Supprimer - Désactivé si le courrier a un suivi -->
-                                            <button class="btn btn-sm btn-danger btn-action delete-btn <?= $courrier['has_suivi'] ? 'disabled' : '' ?>" 
-                                                    data-id="<?= $courrier['id_courrier'] ?>"
-                                                    title="Supprimer"
-                                                    <?= $courrier['has_suivi'] ? 'disabled' : '' ?>>
-                                                <i class="fas fa-trash-alt"></i>
-                                            </button>
-
-                                            <?php if ($courrier['has_suivi']): ?>
-                                                <button class="btn btn-sm btn-secondary btn-action" 
-                                                        title="Ce courrier est déjà suivi" disabled>
-                                                    <i class="fas fa-check"></i>
+                                        <td class="text-center table-actions">
+                                            <div class="d-flex justify-content-center gap-2">
+                                                <!-- Voir -->
+                                                <a href="view_courrier.php?id=<?= $courrier['id_courrier'] ?>" 
+                                                   class="btn btn-action btn-view"
+                                                   title="Voir détails">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                                
+                                                <!-- Modifier -->
+                                                <a href="modifier_courrier.php?id=<?= $courrier['id_courrier'] ?>" 
+                                                   class="btn btn-action btn-edit <?= $courrier['has_suivi'] ? 'disabled btn-disabled' : '' ?>"
+                                                   title="Modifier"
+                                                   <?= $courrier['has_suivi'] ? 'onclick="return false;"' : '' ?>>
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                
+                                                <!-- Supprimer -->
+                                                <button class="btn btn-action btn-delete delete-btn <?= $courrier['has_suivi'] ? 'disabled btn-disabled' : '' ?>" 
+                                                        data-id="<?= $courrier['id_courrier'] ?>"
+                                                        title="Supprimer"
+                                                        <?= $courrier['has_suivi'] ? 'disabled' : '' ?>>
+                                                    <i class="fas fa-trash-alt"></i>
                                                 </button>
-                                            <?php else: ?>
-                                                <a href="../suivis/ajouter_suivi_courrier.php?courrier_id=<?= $courrier['id_courrier'] ?>" 
-                                                class="btn btn-sm btn-primary btn-action"
-                                                title="Suivre ce courrier">
-                                                    <i class="fas fa-tasks"></i>
-                                                </a>
-                                            <?php endif; ?>
-                                            
-                                            <?php if (!empty($courrier['pdf'])): ?>
-                                                <a href="<?= htmlspecialchars($courrier['pdf']) ?>" 
-                                                class="btn btn-sm btn-info btn-action"
-                                                target="_blank"
-                                                title="Voir PDF">
-                                                    <i class="fas fa-file-pdf"></i>
-                                                </a>
-                                            <?php endif; ?>
+
+                                                <?php if ($courrier['has_suivi']): ?>
+                                                    <!-- Suivi déjà effectué -->
+                                                    <button class="btn btn-action btn-disabled"
+                                                            title="Déjà suivi" disabled>
+                                                        <i class="fas fa-check-double"></i>
+                                                    </button>
+                                                <?php else: ?>
+                                                    <!-- Suivre -->
+                                                    <a href="../suivis/ajouter_suivi_courrier.php?courrier_id=<?= $courrier['id_courrier'] ?>" 
+                                                       class="btn btn-action btn-suivi"
+                                                       title="Suivre ce courrier">
+                                                        <i class="fas fa-tasks"></i>
+                                                    </a>
+                                                <?php endif; ?>
+                                                
+                                                <?php if (!empty($courrier['pdf'])): ?>
+                                                    <!-- PDF -->
+                                                    <a href="<?= htmlspecialchars($courrier['pdf']) ?>" 
+                                                       class="btn btn-action btn-pdf"
+                                                       target="_blank"
+                                                       title="Voir PDF">
+                                                        <i class="fas fa-file-pdf"></i>
+                                                    </a>
+                                                <?php endif; ?>
+                                            </div>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>
@@ -244,90 +254,112 @@ include('../../activite.php');
                 
                 <!-- Pagination -->
                 <?php if ($totalPages > 1): ?>
-                    <nav aria-label="Page navigation" class="mt-4">
-                        <ul class="pagination justify-content-center">
-                            <?php if ($page > 1): ?>
-                                <li class="page-item">
-                                    <a class="page-link" href="<?= buildPaginationLink(1, $_GET) ?>" aria-label="First" style="height: 30px;">
-                                        <i class="fas fa-angle-double-left"></i>
-                                    </a>
-                                </li>
-                                <li class="page-item">
-                                    <a class="page-link" href="<?= buildPaginationLink($page - 1, $_GET) ?>" aria-label="Previous" style="height: 30px;">
-                                        <i class="fas fa-angle-left"></i>
-                                    </a>
+                <nav aria-label="Page navigation" class="mt-4">
+                    <ul class="pagination pagination-custom justify-content-center">
+                        <!-- Première page -->
+                        <?php if ($page > 1): ?>
+                            <li class="page-item">
+                                <a class="page-link" href="<?= buildPaginationLink(1, $_GET) ?>" aria-label="Première" title="Première page">
+                                    <i class="fas fa-angle-double-left"></i>
+                                </a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="<?= buildPaginationLink($page - 1, $_GET) ?>" aria-label="Précédente" title="Page précédente">
+                                    <i class="fas fa-angle-left"></i>
+                                </a>
+                            </li>
+                        <?php else: ?>
+                            <li class="page-item disabled">
+                                <span class="page-link"><i class="fas fa-angle-double-left"></i></span>
+                            </li>
+                            <li class="page-item disabled">
+                                <span class="page-link"><i class="fas fa-angle-left"></i></span>
+                            </li>
+                        <?php endif; ?>
+
+                        <?php 
+                        // Calcul des pages à afficher
+                        $startPage = max(1, $page - 2);
+                        $endPage = min($page + 2, $totalPages);
+                        
+                        // Affichage de la première page si nécessaire
+                        if ($startPage > 1): ?>
+                            <li class="page-item <?= 1 == $page ? 'active' : '' ?>">
+                                <a class="page-link" href="<?= buildPaginationLink(1, $_GET) ?>" title="Page 1">1</a>
+                            </li>
+                            <?php if ($startPage > 2): ?>
+                                <li class="page-item disabled">
+                                    <span class="page-link">...</span>
                                 </li>
                             <?php endif; ?>
+                        <?php endif; ?>
 
-                            <?php 
-                            // Afficher plus de pages autour de la page courante
-                            $startPage = max(1, $page - 3);
-                            $endPage = min($page + 3, $totalPages);
-                            
-                            // Afficher toujours la première page
-                            if ($startPage > 1): ?>
-                                <li class="page-item <?= 1 == $page ? 'active' : '' ?>">
-                                    <a class="page-link" href="<?= buildPaginationLink(1, $_GET) ?>" style="height: 30px;">1</a>
-                                </li>
-                                <?php if ($startPage > 2): ?>
-                                    <li class="page-item disabled">
-                                        <span class="page-link">...</span>
-                                    </li>
-                                <?php endif; ?>
-                            <?php endif; ?>
+                        <!-- Pages numérotées -->
+                        <?php for ($i = $startPage; $i <= $endPage; $i++): ?>
+                            <li class="page-item <?= $i == $page ? 'active' : '' ?>">
+                                <a class="page-link" href="<?= buildPaginationLink($i, $_GET) ?>" title="Page <?= $i ?>"><?= $i ?></a>
+                            </li>
+                        <?php endfor; ?>
 
-                            <?php for ($i = $startPage; $i <= $endPage; $i++): ?>
-                                <li class="page-item <?= $i == $page ? 'active' : '' ?>">
-                                    <a class="page-link" href="<?= buildPaginationLink($i, $_GET) ?>" style="height: 30px;"><?= $i ?></a>
-                                </li>
-                            <?php endfor; ?>
-
-                            <?php 
-                            // Afficher toujours la dernière page
-                            if ($endPage < $totalPages): ?>
-                                <?php if ($endPage < $totalPages - 1): ?>
-                                    <li class="page-item disabled">
-                                        <span class="page-link">...</span>
-                                    </li>
-                                <?php endif; ?>
-                                <li class="page-item <?= $totalPages == $page ? 'active' : '' ?>">
-                                    <a class="page-link" href="<?= buildPaginationLink($totalPages, $_GET) ?>" style="height: 30px;"><?= $totalPages ?></a>
+                        <!-- Affichage de la dernière page si nécessaire -->
+                        <?php if ($endPage < $totalPages): ?>
+                            <?php if ($endPage < $totalPages - 1): ?>
+                                <li class="page-item disabled">
+                                    <span class="page-link">...</span>
                                 </li>
                             <?php endif; ?>
+                            <li class="page-item <?= $totalPages == $page ? 'active' : '' ?>">
+                                <a class="page-link" href="<?= buildPaginationLink($totalPages, $_GET) ?>" title="Page <?= $totalPages ?>"><?= $totalPages ?></a>
+                            </li>
+                        <?php endif; ?>
 
-                            <?php if ($page < $totalPages): ?>
-                                <li class="page-item">
-                                    <a class="page-link" href="<?= buildPaginationLink($page + 1, $_GET) ?>" aria-label="Next" style="height: 30px;">
-                                        <i class="fas fa-angle-right"></i>
-                                    </a>
-                                </li>
-                                <li class="page-item">
-                                    <a class="page-link" href="<?= buildPaginationLink($totalPages, $_GET) ?>" aria-label="Last" style="height: 30px;">
-                                        <i class="fas fa-angle-double-right"></i>
-                                    </a>
-                                </li>
-                            <?php endif; ?>
-                        </ul>
-                    </nav>
+                        <!-- Dernière page -->
+                        <?php if ($page < $totalPages): ?>
+                            <li class="page-item">
+                                <a class="page-link" href="<?= buildPaginationLink($page + 1, $_GET) ?>" aria-label="Suivante" title="Page suivante">
+                                    <i class="fas fa-angle-right"></i>
+                                </a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="<?= buildPaginationLink($totalPages, $_GET) ?>" aria-label="Dernière" title="Dernière page">
+                                    <i class="fas fa-angle-double-right"></i>
+                                </a>
+                            </li>
+                        <?php else: ?>
+                            <li class="page-item disabled">
+                                <span class="page-link"><i class="fas fa-angle-right"></i></span>
+                            </li>
+                            <li class="page-item disabled">
+                                <span class="page-link"><i class="fas fa-angle-double-right"></i></span>
+                            </li>
+                        <?php endif; ?>
+                    </ul>
+                </nav>
                 <?php endif; ?>
             </div>
         </div>
     </div>
 
-    <!-- Modal de confirmation de suppression -->
-    <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <!-- Modal de confirmation -->
+    <div class="modal fade modal-custom" id="deleteModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
-                <div class="modal-header bg-danger text-white">
-                    <h5 class="modal-title" id="deleteModalLabel">Confirmer la suppression</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Confirmer la suppression
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <p>Êtes-vous sûr de vouloir supprimer ce courrier ? Cette action est irréversible.</p>
+                    <p class="mb-0">Êtes-vous sûr de vouloir supprimer ce courrier ? Cette action est irréversible.</p>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
-                    <a id="confirmDelete" href="#" class="btn btn-danger">Supprimer</a>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-1"></i>Annuler
+                    </button>
+                    <a id="confirmDelete" href="#" class="btn btn-danger">
+                        <i class="fas fa-trash-alt me-1"></i>Supprimer
+                    </a>
                 </div>
             </div>
         </div>
@@ -337,9 +369,9 @@ include('../../activite.php');
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
-        // Gestion de la suppression avec modal
         document.addEventListener('DOMContentLoaded', function() {
-            const deleteButtons = document.querySelectorAll('.delete-btn');
+            // Gestion des boutons de suppression
+            const deleteButtons = document.querySelectorAll('.delete-btn:not(.disabled)');
             const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
             const confirmDeleteBtn = document.getElementById('confirmDelete');
             
@@ -351,23 +383,36 @@ include('../../activite.php');
                 });
             });
             
-            // Fermer les alertes automatiquement après 5 secondes
-            const alert = document.querySelector('.alert');
-            if (alert) {
+            // Fermeture automatique des alertes
+            const alerts = document.querySelectorAll('.alert-modern');
+            alerts.forEach(alert => {
                 setTimeout(() => {
                     const bsAlert = new bootstrap.Alert(alert);
                     bsAlert.close();
                 }, 5000);
-            }
+            });
+            
+            // Confirmation pour les boutons désactivés
+            document.querySelectorAll('.btn-edit.disabled, .btn-delete.disabled').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    if (this.classList.contains('disabled')) {
+                        e.preventDefault();
+                        Swal.fire({
+                            icon: 'info',
+                            title: 'Action impossible',
+                            text: 'Ce courrier est déjà suivi et ne peut pas être modifié ou supprimé.',
+                            confirmButtonColor: '#3498db'
+                        });
+                    }
+                });
+            });
         });
     </script>
 </body>
 </html>
 
 <?php
-// Fonction pour construire les liens de pagination
 function buildPaginationLink($page, $queryParams) {
     $queryParams['page'] = $page;
     return 'liste_courriers.php?' . http_build_query($queryParams);
 }
-?>

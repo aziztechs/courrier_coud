@@ -1,4 +1,5 @@
 <?php
+
 // Traitement du formulaire
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
@@ -63,21 +64,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             throw new Exception("Erreur lors de l'ajout dans la base de données.");
         }
 
-        // Réponse JSON pour requête AJAX
-        header('Content-Type: application/json');
-        echo json_encode([
-            'success' => true,
-            'message' => "Archive ajoutée avec succès!",
-            'redirect' => "liste_archive.php"
-        ]);
+        // SUCCÈS - Redirection avec message
+        $_SESSION['message'] = "Archive ajoutée avec succès!";
+        $_SESSION['message_type'] = 'success';
+        $_SESSION['nouvelle_archive'] = $num_correspondance;
+        
+        // Rediriger vers le formulaire pour afficher le modal de succès
+        header('Location: ajouter_archive.php?success=1');
         exit();
 
     } catch (Exception $e) {
-        header('Content-Type: application/json');
-        echo json_encode([
-            'success' => false,
-            'message' => $e->getMessage()
-        ]);
+        // ERREUR - Stocker le message d'erreur en session
+        $_SESSION['message'] = $e->getMessage();
+        $_SESSION['message_type'] = 'danger';
+        
+        // Rediriger vers le formulaire pour afficher l'erreur
+        header('Location: ajouter_archive.php');
         exit();
     }
 }

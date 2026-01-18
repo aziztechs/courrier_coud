@@ -18,7 +18,7 @@ function enregistrerCourrier($connexion, $data, &$errors = []) {
             $errors['Numero_Courrier'] = "Format invalide. Le format doit être COUR-AAAA-NNN";
         } else {
             // Vérification de l'unicité du numéro
-            $checkQuery = "SELECT id_courrier FROM courriercsa WHERE Numero_Courrier = '$numero'";
+            $checkQuery = "SELECT id_courriercsa FROM courriercsa WHERE Numero_Courrier = '$numero'";
             $result = mysqli_query($connexion, $checkQuery);
             
             if (mysqli_num_rows($result) > 0) {
@@ -91,8 +91,8 @@ function modifierCourrier($connexion, $id, $data, &$errors = []) {
             $errors['Numero_Courrier'] = "Format invalide. Le format doit être COUR-AAAA-NNN";
         } else {
             // Vérification de l'unicité du numéro (en excluant l'enregistrement actuel)
-            $checkQuery = "SELECT id_courrier FROM courriercsa 
-                          WHERE Numero_Courrier = '$numero' AND id_courrier != $id";
+            $checkQuery = "SELECT id_courriercsa FROM courriercsa 
+                          WHERE Numero_Courrier = '$numero' AND id_courriercsa != $id";
             $result = mysqli_query($connexion, $checkQuery);
             
             if (mysqli_num_rows($result) > 0) {
@@ -134,7 +134,7 @@ function modifierCourrier($connexion, $id, $data, &$errors = []) {
                 Nature = '$nature',
                 Type = '$type',
                 Expediteur = '$expediteur'
-              WHERE id_courrier = $id";
+              WHERE id_courriercsa = $id";
     
     if (mysqli_query($connexion, $query)) {
         return true;
@@ -150,7 +150,7 @@ function modifierCourrier($connexion, $id, $data, &$errors = []) {
  */
 function getListeCourrier($connexion, $limit = 1000) {
     $limit = (int)$limit;
-    $query = "SELECT * FROM courriercsa ORDER BY id_courrier DESC LIMIT $limit";
+    $query = "SELECT * FROM courriercsa ORDER BY id_courriercsa DESC LIMIT $limit";
     $result = mysqli_query($connexion, $query);
     
     $courriers = [];
@@ -167,7 +167,7 @@ function getListeCourrier($connexion, $limit = 1000) {
  */
 function getCourrierById($connexion, $id) {
     $id = (int)$id;
-    $query = "SELECT * FROM courriercsa WHERE id_courrier = $id";
+    $query = "SELECT * FROM courriercsa WHERE id_courriercsa = $id";
     $result = mysqli_query($connexion, $query);
     
     return mysqli_fetch_assoc($result);
@@ -183,7 +183,7 @@ function supprimerCourrier($connexion, $id) {
     }
 
     $id = (int)$id;
-    $query = "DELETE FROM courriercsa WHERE id_courrier = $id";
+    $query = "DELETE FROM courriercsa WHERE id_courriercsa = $id";
     
     return mysqli_query($connexion, $query);
 }
@@ -221,7 +221,7 @@ function getFilteredCourrier($connexion, $filters = [], $page = 1, $itemsPerPage
     
     // Pagination
     $offset = ($page - 1) * $itemsPerPage;
-    $query .= " ORDER BY id_courrier DESC LIMIT $offset, $itemsPerPage";
+    $query .= " ORDER BY id_courriercsa DESC LIMIT $offset, $itemsPerPage";
     
     $result = mysqli_query($connexion, $query);
     

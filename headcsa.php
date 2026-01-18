@@ -181,7 +181,7 @@ if (empty($_SESSION['username'])) {
     <header class="s-header fixed-top" style="background-color: #0076FF">
         <div class="header-content">
             <div class="header-logo">
-                <a class="site-logo" href="/courrier_coud/profils/courrier/dashboard.php">
+                <a class="site-logo" href="#">
                     <img src="/courrier_coud/assets/images/logo.png" alt="Logo COURRIER_COUD" />
                 </a>
                 <div class="institution-name" style="color: #fff; margin-top: 3px;">COURRIERS COUD</div>

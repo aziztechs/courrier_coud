@@ -1,19 +1,8 @@
 <?php
-require_once('fonction.php'); // Pour la connexion à la base
-require_once('fonction_archive.php'); // Pour les fonctions d'archivage
-
-// Configuration de la pagination
-$perPage = 5;
-$currentPage = isset($_GET['page']) ? (int)$_GET['page'] : 1;
-$currentPage = max(1, $currentPage);
-$offset = ($currentPage - 1) * $perPage;
-
 // Définition des filtres avec validation
-$allowedTypes = ['manuel', 'automatique', 'annuel', ''];
-
 $filters = [
     'search' => isset($_GET['search']) ? trim($_GET['search']) : '',
-    'type_archivage' => isset($_GET['type_archivage']) && in_array($_GET['type_archivage'], $allowedTypes) 
+    'type_archivage' => isset($_GET['type_archivage']) && in_array($_GET['type_archivage'], $enumValues) 
         ? $_GET['type_archivage'] : '',
     'date_debut' => isset($_GET['date_debut']) ? $_GET['date_debut'] : '',
     'date_fin' => isset($_GET['date_fin']) ? $_GET['date_fin'] : ''
@@ -37,9 +26,7 @@ if (!empty($filters['date_fin']) && !validateDate($filters['date_fin'])) {
 // Correction si date_debut > date_fin
 if (!empty($filters['date_debut']) && !empty($filters['date_fin']) 
     && $filters['date_debut'] > $filters['date_fin']) {
-    $temp = $filters['date_debut'];
-    $filters['date_debut'] = $filters['date_fin'];
-    $filters['date_fin'] = $temp;
+    list($filters['date_fin'], $filters['date_debut']) = [$filters['date_debut'], $filters['date_fin']];
 }
 
 // Adaptation des filtres pour utiliser nos fonctions
@@ -77,4 +64,24 @@ try {
     $archives = [];
     $totalArchives = 0;
     $totalPages = 1;
+}
+
+// Gestion des messages
+$alertMessage = '';
+$alertClass = '';
+if (isset($_SESSION['delete_success'])) {
+    $alertMessage = $_SESSION['delete_success'];
+    $alertClass = 'alert-success';
+    unset($_SESSION['delete_success']);
+} elseif (isset($_SESSION['delete_error'])) {
+    $alertMessage = $_SESSION['delete_error'];
+    $alertClass = 'alert-danger';
+    unset($_SESSION['delete_error']);
+} elseif (isset($_SESSION['operation_success'])) {
+    $alertMessage = $_SESSION['operation_success'];
+    $alertClass = 'alert-success';
+    unset($_SESSION['operation_success']);
+} elseif (isset($errorMessage)) {
+    $alertMessage = $errorMessage;
+    $alertClass = 'alert-danger';
 }

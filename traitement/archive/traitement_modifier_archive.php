@@ -1,8 +1,10 @@
 <?php
+
 // Récupérer et valider l'ID de l'archive
 $id_archive = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 if (!$id_archive) {
-    $_SESSION['error_message'] = "Identifiant d'archive invalide.";
+    $_SESSION['message'] = "Identifiant d'archive invalide.";
+    $_SESSION['message_type'] = 'danger';
     header('Location: liste_archive.php');
     exit();
 }
@@ -10,7 +12,8 @@ if (!$id_archive) {
 // Récupérer les données de l'archive
 $archive = getArchiveById($id_archive);
 if (!$archive) {
-    $_SESSION['error_message'] = "Archive introuvable.";
+    $_SESSION['message'] = "Archive introuvable.";
+    $_SESSION['message_type'] = 'danger';
     header('Location: liste_archive.php');
     exit();
 }
@@ -74,21 +77,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             throw new Exception("Erreur lors de la mise à jour dans la base de données.");
         }
 
-        // Réponse JSON
-        header('Content-Type: application/json');
-        echo json_encode([
-            'success' => true,
-            'message' => "Archive modifiée avec succès!",
-            'redirect' => "liste_archive.php"
-        ]);
+        // SUCCÈS - Redirection avec message
+        $_SESSION['message'] = "Archive modifiée avec succès!";
+        $_SESSION['message_type'] = 'success';
+        header('Location: liste_archive.php');
         exit();
 
     } catch (Exception $e) {
-        header('Content-Type: application/json');
-        echo json_encode([
-            'success' => false,
-            'message' => $e->getMessage()
-        ]);
+        // ERREUR - Redirection vers le formulaire avec message d'erreur
+        $_SESSION['message'] = $e->getMessage();
+        $_SESSION['message_type'] = 'danger';
+        header('Location: modifier_archive.php?id=' . $id_archive);
         exit();
     }
 }

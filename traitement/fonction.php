@@ -32,13 +32,37 @@ try {
     die("Erreur critique: Impossible de se connecter à la base de données");
 }
 
+// Fonction pour hacher un mot de passe avec bcrypt
+function hashPassword($password) {
+    if (empty($password) || !is_string($password)) {
+        throw new InvalidArgumentException("Le mot de passe doit être une chaîne non vide");
+    }
+    
+    $options = [
+        'cost' => 12, // Coût de hachage (12 est un bon équilibre entre sécurité et performance)
+    ];
+    
+    $hashedPassword = password_hash($password, PASSWORD_BCRYPT, $options);
+    
+    if ($hashedPassword === false) {
+        throw new Exception("Erreur lors du hachage du mot de passe");
+    }
+    
+    return $hashedPassword;
+}
+
+// Fonction pour vérifier si un mot de passe doit être rehaché (si les options ont changé)
+function passwordNeedsRehash($hash) {
+    return password_needs_rehash($hash, PASSWORD_BCRYPT, ['cost' => 12]);
+}
+
 // Fonction de connexion sécurisée avec protection contre les attaques par force brute
 function login($username, $password) {
     global $connexion;
     
     // Validation des entrées
     if (empty($username) || empty($password) || !is_string($username) || !is_string($password)) {
-        return null;
+        return ['error' => 'Veuillez fournir un nom d\'utilisateur et un mot de passe valides'];
     }
     
     // Nettoyage des entrées
@@ -48,43 +72,125 @@ function login($username, $password) {
         $stmt = $connexion->prepare("SELECT * FROM `user` WHERE `Username` = ? LIMIT 1");
         if (!$stmt) {
             error_log("Erreur de préparation de requête: " . $connexion->error);
-            return null;
+            return ['error' => 'Une erreur technique est survenue, veuillez réessayer plus tard'];
         }
         
         $stmt->bind_param("s", $username);
         if (!$stmt->execute()) {
             error_log("Erreur d'exécution de requête: " . $stmt->error);
-            return null;
+            return ['error' => 'Une erreur technique est survenue, veuillez réessayer plus tard'];
         }
         
         $result = $stmt->get_result();
         
         if ($row = $result->fetch_assoc()) {
-             //Vérification du mot de passe avec password_verify (nécessite que les mots de passe soient hashés avec password_hash)
+            // Vérification du mot de passe avec password_verify
             if (password_verify($password, $row['Password'])) {
-                //Journalisation de la connexion réussie
+                
+                // Vérifier si le mot de passe doit être rehaché (si les options ont changé)
+                if (passwordNeedsRehash($row['Password'])) {
+                    $newHash = hashPassword($password);
+                    updatePasswordHash($username, $newHash);
+                }
+                
+                // Journalisation de la connexion réussie
                 logActivity($username, "Connexion réussie");
-                return $row;
+                return $row; // Retourne les données utilisateur si succès
+            } else {
+                // Mot de passe incorrect
+                logActivity($username, "Tentative de connexion échouée (mot de passe incorrect)");
+                usleep(rand(200000, 500000));
+                return ['error' => 'Mot de passe incorrect'];
             }
-            
-            // Alternative si vous devez conserver sha1 temporairement
-             //if (hash_equals(sha1($password), $row['Password'])) {
-                //logActivity($username, "Connexion réussie");
-                //return $row;
-            //}
         }
         
-        // Journalisation des tentatives échouées avec un délai pour ralentir les attaques par force brute
-        logActivity($username, "Tentative de connexion échouée");
+        // Utilisateur non trouvé
+        logActivity($username, "Tentative de connexion échouée (utilisateur inexistant)");
         usleep(rand(200000, 500000)); // Délai aléatoire entre 200ms et 500ms
         
-        return null;
+        return ['error' => 'Nom d\'utilisateur incorrect ou compte inexistant'];
     } catch (Exception $e) {
         error_log("Exception dans la fonction login: " . $e->getMessage());
-        return null;
+        return ['error' => 'Une erreur inattendue est survenue, veuillez réessayer'];
     }
 }
 
+// Fonction pour mettre à jour le hachage du mot de passe
+function updatePasswordHash($username, $newHash) {
+    global $connexion;
+    
+    try {
+        $stmt = $connexion->prepare("UPDATE `user` SET `Password` = ? WHERE `Username` = ?");
+        if (!$stmt) {
+            error_log("Erreur de préparation pour la mise à jour du mot de passe: " . $connexion->error);
+            return false;
+        }
+        
+        $stmt->bind_param("ss", $newHash, $username);
+        
+        if (!$stmt->execute()) {
+            error_log("Erreur de mise à jour du mot de passe: " . $stmt->error);
+            return false;
+        }
+        
+        logActivity($username, "Mot de passe rehaché avec les nouvelles options de sécurité");
+        return true;
+    } catch (Exception $e) {
+        error_log("Exception dans updatePasswordHash: " . $e->getMessage());
+        return false;
+    }
+}
+
+// Fonction pour créer un nouvel utilisateur avec mot de passe haché
+function createUser($username, $password, $userData = []) {
+    global $connexion;
+    
+    // Validation des entrées
+    if (empty($username) || empty($password) || !is_string($username) || !is_string($password)) {
+        return ['error' => 'Nom d\'utilisateur et mot de passe requis'];
+    }
+    
+    $username = trim($username);
+    
+    // Vérifier si l'utilisateur existe déjà
+    try {
+        $stmt = $connexion->prepare("SELECT UserID FROM `user` WHERE `Username` = ?");
+        $stmt->bind_param("s", $username);
+        $stmt->execute();
+        
+        if ($stmt->get_result()->num_rows > 0) {
+            return ['error' => 'Ce nom d\'utilisateur existe déjà'];
+        }
+    } catch (Exception $e) {
+        error_log("Erreur lors de la vérification de l'utilisateur: " . $e->getMessage());
+        return ['error' => 'Erreur technique lors de la création du compte'];
+    }
+    
+    // Hacher le mot de passe
+    try {
+        $hashedPassword = hashPassword($password);
+    } catch (Exception $e) {
+        error_log("Erreur de hachage: " . $e->getMessage());
+        return ['error' => 'Erreur lors de la sécurisation du mot de passe'];
+    }
+    
+    // Insérer le nouvel utilisateur
+    try {
+        $stmt = $connexion->prepare("INSERT INTO `user` (Username, Password, CreatedAt) VALUES (?, ?, NOW())");
+        $stmt->bind_param("ss", $username, $hashedPassword);
+        
+        if ($stmt->execute()) {
+            logActivity($username, "Nouvel utilisateur créé");
+            return ['success' => true, 'userID' => $stmt->insert_id];
+        } else {
+            error_log("Erreur d'insertion utilisateur: " . $stmt->error);
+            return ['error' => 'Erreur lors de la création du compte'];
+        }
+    } catch (Exception $e) {
+        error_log("Exception dans createUser: " . $e->getMessage());
+        return ['error' => 'Erreur inattendue lors de la création du compte'];
+    }
+}
 
 // Fonction pour journaliser les activités
 function logActivity($username, $action) {

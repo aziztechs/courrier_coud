@@ -155,6 +155,35 @@ function getArchivesPaginated($offset, $perPage) {
     return $archives;
 }
 
+// Fonction pour récupérer les valeurs ENUM avec MySQLi
+function getEnumValuesFromDatabase() {
+    global $connexion; // Utilisation de la connexion MySQLi globale
+    
+    $table = 'archive';
+    $column = 'type_archivage';
+    
+    $sql = "SHOW COLUMNS FROM `$table` LIKE '$column'";
+    $result = $connexion->query($sql);
+    
+    if ($result && $result->num_rows > 0) {
+        $row = $result->fetch_assoc();
+        if (isset($row['Type'])) {
+            preg_match("/^enum\(\'(.*)\'\)$/", $row['Type'], $matches);
+            if ($matches) {
+                return explode("','", $matches[1]);
+            }
+        }
+    }
+    
+    // Valeurs par défaut si la récupération échoue
+    return [
+        'depart', 'decision', 'attestation', 'note_service', 
+        'etat_paiement', 'etat_salaire', 'remboursement',
+        'circulaire', 'note_information', 'autorisation_engagement', 
+        'bordereau'
+    ];
+}
+
 /**
  * Compte le nombre total d'archives
  */

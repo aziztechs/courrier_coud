@@ -1,15 +1,23 @@
 <?php
 session_start();
-if (empty($_SESSION['username']) && empty($_SESSION['password'])) {
-    header('Location: /courrier_coud/');
-    session_destroy();
+
+// Vérification de session améliorée
+if (!isset($_SESSION['username']) || empty($_SESSION['username'])) {
+    header('Location: /courrier_coud/index.php');
     exit();
+}
+
+// Protection CSRF
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
 require('../../traitement/fonction.php');
 include('../../activite.php');
 
 if (!isset($_GET['id']) || !is_numeric($_GET['id'])) {
+    $_SESSION['message'] = "ID de courrier invalide";
+    $_SESSION['message_type'] = 'danger';
     header('Location: dashboard_csa.php');
     exit();
 }
@@ -17,229 +25,328 @@ if (!isset($_GET['id']) || !is_numeric($_GET['id'])) {
 $courrier_id = intval($_GET['id']);
 
 // Récupérer les informations du courrier
-$query = "SELECT * FROM courriercsa WHERE id_courrier = ?";
+$query = "SELECT * FROM courriercsa WHERE id_courriercsa = ?";
 $stmt = $connexion->prepare($query);
 $stmt->bind_param("i", $courrier_id);
 $stmt->execute();
 $courrier = $stmt->get_result()->fetch_assoc();
 
 if (!$courrier) {
-    header('Location: dashboard_csa.php?error=courrier_not_found');
+    $_SESSION['message'] = "Courrier non trouvé";
+    $_SESSION['message_type'] = 'danger';
+    header('Location: dashboard_csa.php');
     exit();
 }
 
 // Récupérer l'utilisateur connecté
-$query = "SELECT * FROM user WHERE id_user = ?";
-$stmt = $connexion->prepare($query);
-$stmt->bind_param("i", $user_id);
-$stmt->execute();
-$user = $stmt->get_result()->fetch_assoc();
+$user_id = $_SESSION['user_id'] ?? 0;
+$user = null;
+if ($user_id) {
+    $query = "SELECT * FROM user WHERE id_user = ?";
+    $stmt = $connexion->prepare($query);
+    $stmt->bind_param("i", $user_id);
+    $stmt->execute();
+    $user = $stmt->get_result()->fetch_assoc();
+}
+
+// Validation des données de session
+$nom = htmlspecialchars($_SESSION['Nom'] ?? '', ENT_QUOTES, 'UTF-8');
+$prenom = htmlspecialchars($_SESSION['Prenom'] ?? '', ENT_QUOTES, 'UTF-8');
+$fonction = htmlspecialchars($_SESSION['Fonction'] ?? '', ENT_QUOTES, 'UTF-8');
 ?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Détails du Courrier - <?= htmlspecialchars($courrier['Numero_Courrier']) ?></title>
-    <link rel="icon" href="../../assets/img/log.gif" type="image/x-icon">
-    <link rel="stylesheet" href="../../assets/css/usersliste.css">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
-    <style>
-        :root {
-            --primary-color: #2c3e50;
-            --secondary-color: #3498db;
-            --accent-color: #e74c3c;
-            --light-bg: #f8f9fa;
-            --dark-bg: #343a40;
-        }
-        
-        body {
-            background-color: #f5f7fa;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-        
-        .card {
-            border: none;
-            border-radius: 10px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-        
-        .card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 6px 25px rgba(0, 0, 0, 0.12);
-        }
-        
-        .card-header {
-            border-radius: 10px 10px 0 0 !important;
-            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
-        }
-        
-        .badge-nature {
-            font-size: 0.9rem;
-            padding: 0.5em 0.75em;
-            border-radius: 50px;
-        }
-        
-        .detail-label {
-            font-weight: 600;
-            color: var(--primary-color);
-        }
-        
-        .detail-value {
-            padding-left: 15px;
-            border-left: 3px solid var(--secondary-color);
-        }
-        
-        .action-btn {
-            border-radius: 50px;
-            padding: 0.5rem 1.5rem;
-            font-weight: 500;
-            transition: all 0.3s ease;
-        }
-        
-        .back-btn {
-            background-color: #f8f9fa;
-            color: var(--primary-color);
-            border: 1px solid #dee2e6;
-        }
-        
-        .back-btn:hover {
-            background-color: #e9ecef;
-        }
-        
-        .pdf-btn {
-            background-color: var(--accent-color);
-            color: white;
-        }
-        
-        .pdf-btn:hover {
-            background-color: #c0392b;
-            color: white;
-        }
-        
-        .section-title {
-            position: relative;
-            padding-bottom: 10px;
-            margin-bottom: 20px;
-        }
-        
-        .section-title:after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 50px;
-            height: 3px;
-            background: var(--secondary-color);
-        }
-        
-        .animate-fade-in {
-            animation: fadeIn 0.6s ease-in-out;
-        }
-        
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-    </style>
-</head>
-<body>
-    <?php include('../../headcsa.php'); ?>
+    <title>COUD: DÉTAILS COURRIER CSA</title>
+    <link rel="shortcut icon" href="/courrier_coud/assets/images/log.gif" type="image/x-icon">
     
-    <div class="container-fluid py-4 mt-4 animate-fade-in">
-        <div class="row justify-content-center">
-            <main class="col-lg-10 col-xl-8">
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <a href="../dashboards/dashboard_csa.php" class="btn action-btn back-btn">
-                        <i class="bi bi-arrow-left me-2"></i> Retour à la liste
-                    </a>
-                    <a href="../uploads/<?= htmlspecialchars($courrier['pdf']) ?>" target="_blank" class="btn action-btn pdf-btn">
-                        <i class="bi bi-file-earmark-pdf me-2"></i> Ouvrir le PDF
-                    </a>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="../../assets/css/form_courrier.css">
+    <!-- View CSS -->
+    <link rel="stylesheet" href="../../assets/css/view.css">
+</head>
+
+<body>
+    <?php 
+    $headFile = '../../headcsa.php';
+    if (file_exists($headFile) && is_readable($headFile)) {
+        include($headFile);
+    }
+    ?>
+    
+    <!-- Header moderne -->
+    <div class="dashboard-header">
+        <div class="container-fluid py-3">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h1 class="mb-2"><i class="fas fa-envelope-open-text me-2"></i>Détails Courrier CSA</h1>
+                    <div class="welcome-text">Consultation détaillée du courrier - Bureau CSA</div>
                 </div>
-
-                <!-- Détails du courrier -->
-                <div class="card mb-4">
-                    <div class="card-header py-3 d-flex justify-content-between align-items-center">
-                        <div>
-                            <h2 class="h4 mb-0 text-white">Détails du courrier</h2>
-                            <small class="text-white-50">Informations complètes</small>
-                        </div>
-                        <div class="d-flex align-items-center">
-                            <span class="badge bg-light text-dark me-2">N° <?= htmlspecialchars($courrier['Numero_Courrier']) ?></span>
-                            <span class="badge badge-nature bg-<?= $courrier['Nature'] === 'arrivee' ? 'success' : 'info' ?>">
-                                <?= htmlspecialchars(ucfirst($courrier['Nature'])) ?>
-                            </span>
-                        </div>
+                <div class="col-md-6 text-md-end">
+                    <div class="user-info-section d-inline-block">
+                        <p class="mb-0">
+                            <i class="fas fa-user-circle me-2"></i>
+                            <strong><?= $prenom . ' ' . $nom ?></strong>
+                            <br>
+                            <small><?= $fonction ?></small>
+                        </p>
                     </div>
-                    
-                    <div class="card-body">
-                        <div class="row mb-4">
-                            <div class="col-md-6">
-                                <h5 class="section-title">Informations principales</h5>
-                                <dl class="row">
-                                    <dt class="col-sm-4 detail-label">Date de réception</dt>
-                                    <dd class="col-sm-8 detail-value"><?= date('d/m/Y H:i', strtotime($courrier['date'])) ?></dd>
-
-                                    <dt class="col-sm-4 detail-label">Objet</dt>
-                                    <dd class="col-sm-8 detail-value"><?= htmlspecialchars($courrier['Objet']) ?></dd>
-                                </dl>
-                            </div>
-                            <div class="col-md-6">
-                                <h5 class="section-title">Classification</h5>
-                                <dl class="row">
-                                    <dt class="col-sm-4 detail-label">Nature</dt>
-                                    <dd class="col-sm-8 detail-value">
-                                        <span class="badge badge-nature bg-<?= $courrier['Nature'] === 'arrivee' ? 'success' : 'info' ?>">
-                                            <?= htmlspecialchars(ucfirst($courrier['Nature'])) ?>
-                                        </span>
-                                    </dd>
-
-                                    <dt class="col-sm-4 detail-label">Type</dt>
-                                    <dd class="col-sm-8 detail-value">
-                                        <span class="badge badge-nature bg-<?= $courrier['Type'] === 'interne' ? 'warning' : 'secondary' ?>">
-                                            <?= htmlspecialchars(ucfirst($courrier['Type'])) ?>
-                                        </span>
-                                    </dd>
-                                </dl>
-                            </div>
-                        </div>
-                        
-                        <div class="row">
-                            <div class="col-12">
-                                <h5 class="section-title">Détails supplémentaires</h5>
-                                <dl class="row">
-                                    <dt class="col-sm-2 detail-label">Expéditeur</dt>
-                                    <dd class="col-sm-10 detail-value"><?= htmlspecialchars($courrier['Expediteur']) ?></dd>
-
-                                    <dt class="col-sm-2 detail-label">Fichier joint</dt>
-                                    <dd class="col-sm-10 detail-value">
-                                        <a href="../uploads/<?= htmlspecialchars($courrier['pdf']) ?>" target="_blank" class="d-inline-flex align-items-center text-decoration-none text-primary">
-                                            <i class="bi bi-file-earmark-pdf-fill me-2 fs-5"></i>
-                                            <span><?= htmlspecialchars($courrier['pdf']) ?></span>
-                                        </a>
-                                    </dd>
-                                </dl>
-                            </div>
-                        </div>
-                    </div>
-                    
                 </div>
-            </main>
+            </div>
         </div>
     </div>
 
+    <div class="container-fluid py-4 view-animate-fade-in">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <!-- Actions -->
+                <div class="view-action-buttons mb-4">
+                    <a href="../dashboards/dashboard_csa.php" class="btn view-action-btn view-back-btn">
+                        <i class="fas fa-arrow-left me-2"></i> Retour à la liste
+                    </a>
+                    <a href="../uploads/<?= htmlspecialchars($courrier['pdf']) ?>" target="_blank" class="btn view-action-btn view-pdf-btn">
+                        <i class="fas fa-file-pdf me-2"></i> Ouvrir le PDF
+                    </a>
+                </div>
+
+                <!-- Carte principale -->
+                <div class="view-detail-card mb-5">
+                    <div class="view-detail-header py-4 px-4">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h2 class="h3 mb-1">Détails du courrier CSA</h2>
+                                <small class="text-white-80">Informations complètes et document associé</small>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <span class="view-badge-nature bg-<?= $courrier['Nature'] === 'arrivee' ? 'success' : 'info' ?>">
+                                    <i class="fas fa-<?= $courrier['Nature'] === 'arrivee' ? 'inbox' : 'share' ?> me-1"></i>
+                                    <?= htmlspecialchars(ucfirst($courrier['Nature'])) ?>
+                                </span>
+                                <span class="view-badge-nature bg-<?= $courrier['Type'] === 'interne' ? 'warning' : 'secondary' ?>">
+                                    <i class="fas fa-<?= $courrier['Type'] === 'interne' ? 'building' : 'globe' ?> me-1"></i>
+                                    <?= htmlspecialchars(ucfirst($courrier['Type'])) ?>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card-body p-4">
+                        <!-- Informations principales -->
+                        <div class="view-info-grid mb-4">
+                            <div class="view-info-card">
+                                <h5 class="view-section-title">Informations générales</h5>
+                                <div class="view-detail-item">
+                                    <div class="view-detail-icon">
+                                        <i class="fas fa-hashtag"></i>
+                                    </div>
+                                    <div>
+                                        <div class="view-detail-label">Numéro de courrier</div>
+                                        <div class="view-detail-value fw-bold text-primary">
+                                            <?= htmlspecialchars($courrier['Numero_Courrier']) ?>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="view-detail-item">
+                                    <div class="view-detail-icon">
+                                        <i class="fas fa-calendar-alt"></i>
+                                    </div>
+                                    <div>
+                                        <div class="view-detail-label">Date de réception</div>
+                                        <div class="view-detail-value">
+                                            <?= date('d/m/Y H:i', strtotime($courrier['date'])) ?>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                            </div>
+                            
+                            <div class="view-info-card">
+                                <h5 class="view-section-title">Coordonnées</h5>
+                                <div class="view-detail-item">
+                                    <div class="view-detail-icon">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                    <div>
+                                        <div class="view-detail-label">Expéditeur</div>
+                                        <div class="view-detail-value">
+                                            <?= htmlspecialchars($courrier['Expediteur']) ?>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="view-detail-item">
+                                    <div class="view-detail-icon">
+                                        <i class="fas fa-file-alt"></i>
+                                    </div>
+                                    <div>
+                                        <div class="view-detail-label">Objet</div>
+                                        <div class="view-detail-value">
+                                            <?= htmlspecialchars($courrier['Objet']) ?>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                            </div>
+                        </div>
+                        
+                        <!-- Fichier PDF -->
+                        <div class="mb-4">
+                            <h5 class="view-section-title">Document joint</h5>
+                            <div class="view-file-card">
+                                <div class="view-pdf-icon">
+                                    <i class="fas fa-file-pdf"></i>
+                                </div>
+                                <div class="view-file-name mb-2">
+                                    <?= htmlspecialchars($courrier['pdf']) ?>
+                                </div>
+                                <div class="view-file-size mb-4">
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    Document PDF
+                                </div>
+                                <a href="../uploads/<?= htmlspecialchars($courrier['pdf']) ?>" 
+                                   target="_blank" 
+                                   class="btn btn-primary px-4 py-2">
+                                    <i class="fas fa-eye me-2"></i>Visualiser le document
+                                </a>
+                                <a href="../uploads/<?= htmlspecialchars($courrier['pdf']) ?>" 
+                                   download
+                                   class="btn btn-outline-primary px-4 py-2 ms-2">
+                                    <i class="fas fa-download me-2"></i>Télécharger
+                                </a>
+                            </div>
+                        </div>
+                        
+                        
+                        <!-- Notes et observations -->
+                        <?php if (!empty($courrier['Observations'])): ?>
+                        <div class="mb-4">
+                            <h5 class="view-section-title">Observations</h5>
+                            <div class="alert alert-info">
+                                <div class="d-flex">
+                                    <i class="fas fa-sticky-note me-3 fs-4"></i>
+                                    <div><?= nl2br(htmlspecialchars($courrier['Observations'])) ?></div>
+                                </div>
+                            </div>
+                        </div>
+                        <?php endif; ?>
+                    </div>
+                </div>
+                
+                <!-- Actions supplémentaires -->
+                <div class="row justify-content-center">
+                    <div class="col-md-8">
+                        <div class="view-action-buttons">
+                            <a href="modifier_courriercsa.php?id=<?= $courrier_id ?>" class="btn btn-warning view-action-btn">
+                                <i class="fas fa-edit me-2"></i> Modifier
+                            </a>
+                            <a href="../suiviscourcsa/ajouter_suivi_courriercsa.php?courrier_id=<?= $courrier_id ?>" class="btn btn-info view-action-btn">
+                                <i class="fas fa-tasks me-2"></i> Ajouter un suivi
+                            </a>
+                            <a href="../suiviscourcsa/liste_suivi_courrierscsa.php?courrier_id=<?= $courrier_id ?>" class="btn btn-secondary view-action-btn">
+                                <i class="fas fa-history me-2"></i> Voir les suivis
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        // Animation pour les éléments
+        'use strict';
+        
         document.addEventListener('DOMContentLoaded', function() {
-            const elements = document.querySelectorAll('.card, .btn');
+            // Animation pour les éléments
+            const elements = document.querySelectorAll('.view-detail-card, .view-info-card, .view-file-card');
             elements.forEach((el, index) => {
-                el.style.animationDelay = `${index * 0.1}s`;
+                el.style.setProperty('--animation-order', index);
+                el.classList.add('view-card-animation');
             });
+            
+            // Gestion des alertes
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(alert => {
+                setTimeout(() => {
+                    const bsAlert = bootstrap.Alert.getOrCreateInstance(alert);
+                    if (bsAlert) bsAlert.close();
+                }, 5000);
+            });
+            
+            // Amélioration de l'expérience utilisateur
+            const pdfLinks = document.querySelectorAll('a[href$=".pdf"]');
+            pdfLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    if (!this.target || this.target === '_self') {
+                        e.preventDefault();
+                        window.open(this.href, '_blank');
+                    }
+                });
+            });
+            
+            // Ajout d'une animation de chargement pour les boutons
+            const buttons = document.querySelectorAll('.btn');
+            buttons.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    if (this.getAttribute('href') === '#') {
+                        e.preventDefault();
+                    }
+                });
+            });
+            
+            // Affichage d'un toast pour les téléchargements
+            const downloadButtons = document.querySelectorAll('a[download]');
+            downloadButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    showToast('Téléchargement du PDF en cours...', 'info');
+                });
+            });
+            
+            // Fonction pour afficher des notifications toast
+            function showToast(message, type = 'info') {
+                const toastContainer = document.getElementById('toast-container') || createToastContainer();
+                const toastId = 'toast-' + Date.now();
+                
+                const toast = document.createElement('div');
+                toast.className = `toast align-items-center text-white bg-${type} border-0`;
+                toast.setAttribute('id', toastId);
+                toast.setAttribute('role', 'alert');
+                toast.setAttribute('aria-live', 'assertive');
+                toast.setAttribute('aria-atomic', 'true');
+                
+                toast.innerHTML = `
+                    <div class="d-flex">
+                        <div class="toast-body">
+                            <i class="fas fa-${type === 'info' ? 'info-circle' : (type === 'success' ? 'check-circle' : 'exclamation-circle')} me-2"></i>
+                            ${message}
+                        </div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                    </div>
+                `;
+                
+                toastContainer.appendChild(toast);
+                
+                const bsToast = new bootstrap.Toast(toast);
+                bsToast.show();
+                
+                toast.addEventListener('hidden.bs.toast', function () {
+                    toast.remove();
+                });
+            }
+            
+            function createToastContainer() {
+                const container = document.createElement('div');
+                container.id = 'toast-container';
+                container.className = 'toast-container position-fixed top-0 end-0 p-3';
+                document.body.appendChild(container);
+                return container;
+            }
         });
     </script>
 </body>

@@ -1,0 +1,381 @@
+/* Formulaire d'ajout de courrier - Styles spécifiques */
+
+:root {
+    --primary-color: #2c3e50;
+    --secondary-color: #3498db;
+    --success-color: #27ae60;
+    --info-color: #2980b9;
+    --warning-color: #f39c12;
+    --danger-color: #e74c3c;
+    --light-bg: #f8f9fa;
+    --dark-bg: #343a40;
+    --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    --hover-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+body {
+    background-color: #f5f7fa;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #333;
+    min-height: 100vh;
+}
+
+/* Header moderne */
+.dashboard-header {
+    background: linear-gradient(135deg, var(--primary-color) 0%, #1a2530 100%);
+    color: white;
+    padding: 1.2rem 0;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.dashboard-header h1 {
+    font-size: 1.8rem;
+    margin-bottom: 0.5rem;
+}
+
+.dashboard-header h1 i {
+    font-size: 1.8rem;
+}
+
+.welcome-text {
+    font-size: 1rem;
+    opacity: 0.9;
+    margin-bottom: 0;
+}
+
+.user-info-section {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 0.8rem 1rem;
+    border-radius: 10px;
+    backdrop-filter: blur(10px);
+}
+
+.user-info-section p {
+    margin-bottom: 0;
+    line-height: 1.4;
+}
+
+.user-info-section small {
+    font-size: 0.85rem;
+}
+
+/* Container du formulaire */
+.form-container {
+    max-width: 900px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 15px;
+    box-shadow: var(--card-shadow);
+    overflow: hidden;
+}
+
+/* En-tête du formulaire */
+.form-header {
+    background: linear-gradient(135deg, var(--primary-color) 0%, #2c3e50 100%);
+    color: white;
+    padding: 1.5rem 2rem;
+    border-bottom: none;
+}
+
+.form-header h3 {
+    margin: 0;
+    font-weight: 600;
+    font-size: 1.5rem;
+    color: white;
+}
+
+.form-header h3 i {
+    margin-right: 10px;
+}
+
+/* Corps du formulaire */
+.form-body {
+    padding: 2rem;
+}
+
+/* Labels */
+.form-label {
+    font-weight: 600;
+    color: var(--primary-color);
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+}
+
+.form-label.required-field::after {
+    content: '*';
+    color: var(--danger-color);
+    margin-left: 4px;
+}
+
+/* Champs de formulaire */
+.form-control, .form-select {
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    transition: all 0.3s;
+    font-size: 0.95rem;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--secondary-color);
+    box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+    outline: none;
+}
+
+.form-control::placeholder {
+    color: #95a5a6;
+}
+
+/* Upload de fichier */
+.file-upload {
+    position: relative;
+    margin-bottom: 0.5rem;
+}
+
+.file-upload-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    border: 2px dashed #3498db;
+    border-radius: 8px;
+    background-color: rgba(52, 152, 219, 0.05);
+    color: var(--secondary-color);
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-align: center;
+    min-height: 120px;
+    flex-direction: column;
+}
+
+.file-upload-label:hover {
+    background-color: rgba(52, 152, 219, 0.1);
+    border-color: #2980b9;
+}
+
+.file-upload-label i {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+    opacity: 0.8;
+}
+
+.file-upload-input {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+/* Boutons */
+.btn-form {
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.3s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+}
+
+.btn-submit {
+    background: linear-gradient(135deg, var(--success-color) 0%, #229954 100%);
+    color: white;
+}
+
+.btn-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(34, 153, 84, 0.3);
+    color: white;
+}
+
+.btn-cancel {
+    background: white;
+    border: 2px solid #dee2e6;
+    color: #495057;
+}
+
+.btn-cancel:hover {
+    background-color: #f8f9fa;
+    transform: translateY(-2px);
+    border-color: #adb5bd;
+    color: #495057;
+}
+
+/* Alertes */
+.alert-modern {
+    border-radius: 10px;
+    border: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    margin-bottom: 1.5rem;
+}
+
+.alert-modern .btn-close {
+    padding: 1rem;
+}
+
+/* Modal */
+.modal-custom .modal-header {
+    background: linear-gradient(135deg, var(--primary-color) 0%, #2c3e50 100%);
+    color: white;
+    border-radius: 12px 12px 0 0;
+    border: none;
+    padding: 1.5rem;
+}
+
+.modal-custom .modal-title {
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+}
+
+.modal-custom .modal-title i {
+    margin-right: 10px;
+}
+
+.modal-custom .modal-content {
+    border-radius: 12px;
+    border: none;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+.modal-custom .modal-body {
+    padding: 1.5rem;
+}
+
+.modal-custom .btn-close {
+    filter: brightness(0) invert(1);
+}
+
+/* Modal de succès */
+.success-modal {
+    text-align: center;
+    padding: 2rem;
+}
+
+.success-modal-icon {
+    font-size: 4rem;
+    color: var(--success-color);
+    margin-bottom: 1.5rem;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}
+
+/* Groupes de champs */
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+/* Aide texte */
+.text-muted {
+    font-size: 0.85rem;
+    color: #7f8c8d !important;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .dashboard-header {
+        padding: 1rem 0;
+        margin-bottom: 1.2rem;
+    }
+    
+    .dashboard-header h1 {
+        font-size: 1.5rem;
+        margin-bottom: 0.3rem;
+    }
+    
+    .welcome-text {
+        font-size: 0.9rem;
+    }
+    
+    .user-info-section {
+        padding: 0.6rem 0.8rem;
+        margin-top: 0.5rem;
+    }
+    
+    .form-header {
+        padding: 1rem 1.5rem;
+    }
+    
+    .form-header h3 {
+        font-size: 1.2rem;
+    }
+    
+    .form-body {
+        padding: 1.5rem;
+    }
+    
+    .form-control, .form-select {
+        padding: 0.6rem 0.8rem;
+        font-size: 0.9rem;
+    }
+    
+    .file-upload-label {
+        padding: 1rem;
+        min-height: 100px;
+    }
+    
+    .file-upload-label i {
+        font-size: 2rem;
+    }
+    
+    .btn-form {
+        padding: 0.6rem 1.2rem;
+        font-size: 0.9rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .dashboard-header h1 {
+        font-size: 1.3rem;
+    }
+    
+    .welcome-text {
+        font-size: 0.85rem;
+    }
+    
+    .user-info-section {
+        text-align: center;
+        width: 100%;
+        margin-top: 0.8rem;
+    }
+    
+    .form-container {
+        border-radius: 12px;
+        margin: 0 0.5rem;
+    }
+    
+    .form-body {
+        padding: 1rem;
+    }
+    
+    .form-header h3 {
+        font-size: 1.1rem;
+    }
+}
+
+/* Validation */
+.is-invalid {
+    border-color: var(--danger-color) !important;
+}
+
+.is-valid {
+    border-color: var(--success-color) !important;
+}
+
+.invalid-feedback {
+    color: var(--danger-color);
+    font-size: 0.85rem;
+    margin-top: 0.25rem;
+}

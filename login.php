@@ -80,7 +80,7 @@ include('traitement/connect.php');
 
 <body>
 
-  <header class="s-header fixed-top" style="background-color: #0076FF">
+  <!--header class="s-header fixed-top" style="background-color: #0076FF">
     <div class="header-content ">
       <div class="header-logo">
         <a class="site-logo mt-2" href="/courrier_coud/login.php">
@@ -89,7 +89,7 @@ include('traitement/connect.php');
       <div class="institution-name" style="color: #fff; margin-top: 3px;">COURRIER COUD</div>
     </div>          
     <a class="header-menu-toggle" href="#0" id="menu-toggle"><span>Menu</span></a>
-  </header>
+  </header-->
   
   <div class="login-container">
       <form id="loginForm" action="/courrier_coud/traitement/connect.php">

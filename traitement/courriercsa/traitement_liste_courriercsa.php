@@ -35,9 +35,9 @@ $totalPages = ceil($totalCourriers / $itemsPerPage);
 
 // Vérification du suivi pour chaque courrier
 foreach ($courriers as &$courrier) {
-    $query = "SELECT COUNT(*) as has_suivi FROM suivi_courriercsa WHERE id_courrier = ?";
+    $query = "SELECT COUNT(*) as has_suivi FROM suivi_courriercsa WHERE id_courriercsa = ?";
     $stmt = $connexion->prepare($query);
-    $stmt->bind_param("i", $courrier['id_courrier']);
+    $stmt->bind_param("i", $courrier['id_courriercsa']);
     $stmt->execute();
     $result = $stmt->get_result();
     $row = $result->fetch_assoc();

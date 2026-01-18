@@ -250,30 +250,76 @@ function getStatutsPossibles() {
         'DI' => 'DI',
         'DST' => 'DST',
         'DMG' => 'DMG', 
-        'CHRONO' => 'CHRONO', 
+        'C_COOP' => 'C_COOP',
+        'AC' => 'AC',
+        'CELL_S_C_Q' => 'CELL_S_C_Q',
+        'CELL_PASS_MAR' => 'CELL_PASS_MAR',
+        'A_I' => 'A_I',
+        'A_P' => 'A_P',
+        'C_C_I' => 'C_C_I', 
+        'C_COM' => 'C_COM', 
+        'CELL_JURI' => 'CELL_JURI',
+        'U_S' => 'U_S',
+        'B_C' => 'B_C', 
+        'BAD' => 'BAD',
+        'BAP' => 'BAP',
+        'DB' => 'DB',
+        'DE' => 'DE',
+        'DACS' => 'DACS',
+        'DCU' => 'DCU',
+        'DRU' => 'DRU', 
+        'BAP' => 'BAP',
+        'DB' => 'DB',
+        'DE' => 'DE',
+        'DCH' => 'DCH',
+        'CONSEILLER' => 'CONSEILLER',
+        'DIRECTEUR' => 'DIRECTEUR',
+        'CHRONO' => 'CHRONO'
+       
     ];
 }
 
 // Obtenir la classe CSS pour un statut
+if (!function_exists('getStatusBadgeClass')) {
 function getStatusBadgeClass($statut) {
     switch ($statut) {
         case 'CSA':
+        case 'DIRECTEUR':
+        case 'CONSEILLER':
             return 'success';
         case 'CHRONO':
             return 'info';
         case 'DA':
+        case 'DACS':
+        case 'DCU':
+        case 'DRU':
             return 'warning';
         case 'ACP':
+        case 'A_I':
+        case 'A_P':
+        case 'C_C_I':
+        case 'C_COM':
             return 'primary';
         case 'DI':
+        case 'DCH':
+        case 'B_C':
+        case 'BAD':
+        case 'BAP':
+        case 'DB':
+        case 'DE':
+        case 'CELL_S_C_Q':
+        case 'CELL_PASS_MAR':
+        case 'CELL_JURI':
             return 'danger text-white';
         case 'DST':
             return 'secondary';
         case 'DMG':
             return 'dark text-white';
         default:
-            return 'light text-dark';
+            return 'primary text-white'; // Classe par défaut
     }
+
+ } 
 }
 
 function getCountTotalSuiviCourrier($mysqli) {

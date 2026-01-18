@@ -13,317 +13,350 @@ require_once('../../traitement/archive/traitement_modifier_archive.php');
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-   <meta charset="UTF-8">
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Accueil Direction - Gestion Courrier</title>
-    <link rel="icon" href="log.gif" type="image/x-icon">
-    <link rel="stylesheet" href="../../assets/css/usersliste.css">
-    <link rel="stylesheet" href="../courrier/css/form.css" />
-
+    <title>COUD: MODIFIER ARCHIVE</title>
+    <link rel="shortcut icon" href="/courrier_coud/assets/images/log.gif" type="image/x-icon">
+    
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- SweetAlert2 -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
-    
-    <style>
-        .file-upload-container {
-            border: 2px dashed #dee2e6;
-            border-radius: 8px;
-            padding: 2rem;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-        .file-upload-container:hover {
-            border-color: #0056b3;
-        }
-        .required-field::after {
-            content: " *";
-            color: #dc3545;
-        }
-        .form-container {
-            max-width: 900px;
-            margin: 2rem auto;
-            background: white;
-            border-radius: 10px;
-            box-shadow: 0 0 20px rgba(0,0,0,0.1);
-            padding: 2rem;
-        }
-        .form-header {
-            border-bottom: 1px solid #dee2e6;
-            padding-bottom: 1rem;
-            margin-bottom: 2rem;
-        }
-        .btn-submit {
-            background-color: #0056b3;
-        }
-        .current-file {
-            font-weight: bold;
-            color: #0056b3;
-        }
-    </style>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="../../assets/css/form_courrier.css">
 </head>
 
 <body>
     <?php include('../../head.php'); ?>
-    <div class="info-banner text-white d-flex justify-content-center align-items-center"
-         style="height: 140px; background-color: #0056b3;">
-        <div class="welcome-text"></div>
-        <div class="user-info-section">
-            <p class="lead">Espace Administration : Gestion des Archives !<br>
-                <span>
-                    (<?= htmlspecialchars($_SESSION['Prenom'] . ' ' . $_SESSION['Nom'] . ' - ' . $_SESSION['Fonction']) ?>)
-                </span>
-            </p>
+    <!-- Header moderne -->
+    <div class="dashboard-header">
+        <div class="container-fluid py-3">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h1 class="mb-2"><i class="fas fa-edit me-2"></i>Modifier Archive</h1>
+                    <div class="welcome-text">Modifier une archive existante - Bureau Archives</div>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <div class="user-info-section d-inline-block">
+                        <p class="mb-0">
+                            <i class="fas fa-user-circle me-2"></i>
+                            <strong><?= htmlspecialchars($_SESSION['Prenom'] . ' ' . $_SESSION['Nom']) ?></strong>
+                            <br>
+                            <small><?= htmlspecialchars($_SESSION['Fonction']) ?></small>
+                        </p>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
-    
-    <div class="container-fluid">
-        <div class="row justify-content-center">
-            <div class="col-lg-10">
-                <div class="form-container">
-                    <div class="form-header">
-                        <h2 class="h4 mb-0"><i class="bi bi-archive me-2"></i>Modifier Archive #<?= $id_archive ?></h2>
+
+    <div class="container-fluid py-4">
+        <div class="form-container">
+            <div class="form-header">
+                <h3><i class="fas fa-edit me-2"></i>Modifier Archive</h3>
+                <p class="text-muted">ID : <strong>#<?= htmlspecialchars($id_archive) ?></strong></p>
+            </div>
+
+            <div class="form-body">
+                <?php if (isset($_SESSION['message'])): ?>
+                    <div class="alert alert-<?= $_SESSION['message_type'] ?> alert-modern alert-dismissible fade show">
+                        <div class="d-flex align-items-center">
+                            <i class="fas <?= $_SESSION['message_type'] == 'success' ? 'fa-check-circle' : ($_SESSION['message_type'] == 'danger' ? 'fa-exclamation-circle' : 'fa-info-circle') ?> me-3"></i>
+                            <div><?= $_SESSION['message'] ?></div>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
+                    <?php unset($_SESSION['message'], $_SESSION['message_type']); ?>
+                <?php endif; ?>
+
+                <form id="archiveForm" method="post" enctype="multipart/form-data">
+                    <input type="hidden" name="id_archive" value="<?= $id_archive ?>">
                     
-                    <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate id="archiveForm">
-                        <input type="hidden" name="id_archive" value="<?= $id_archive ?>">
-                        
-                        <div class="row g-3 mb-4">
-                            <!-- Type d'archivage -->
-                            <div class="col-md-6">
-                                <label for="type_archivage" class="form-label required-field">Type d'archivage</label>
-                               <select class="form-select" id="type_archivage" name="type_archivage" required>
-                                    <option value="" disabled>Sélectionner...</option>
-                                    <?php foreach ($enumValues as $value): 
-                                        $label = ucfirst(str_replace('_', ' ', $value));
-                                    ?>
-                                        <option value="<?= htmlspecialchars($value) ?>" 
-                                                <?= $archive['type_archivage'] === $value ? 'selected' : '' ?>>
-                                            <?= htmlspecialchars($label) ?>
-                                        </option>
-                                    <?php endforeach; ?>
-                                </select>
-                                <div class="invalid-feedback">
-                                    Sélectionnez un type d'archivage.
-                                </div>
+                    <div class="row g-3">
+                        <!-- Type d'archivage -->
+                        <div class="col-md-6">
+                            <label for="type_archivage" class="form-label required-field">
+                                <i class="fas fa-tag me-1"></i>Type d'archivage
+                            </label>
+                            <select class="form-select" id="type_archivage" name="type_archivage" required>
+                                <option value="">Sélectionner...</option>
+                                <?php foreach ($enumValues as $value): 
+                                    $label = ucfirst(str_replace('_', ' ', $value));
+                                ?>
+                                    <option value="<?= htmlspecialchars($value) ?>" 
+                                        <?= $archive['type_archivage'] === $value ? 'selected' : '' ?>>
+                                        <?= htmlspecialchars($label) ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                            <div class="invalid-feedback">
+                                Veuillez sélectionner un type d'archivage.
                             </div>
-                            
-                            <!-- Numéro de correspondance -->
-                            <div class="col-md-6">
-                                <label for="num_correspondance" class="form-label required-field">N° Correspondance</label>
+                        </div>
+                        
+                        <!-- Numéro de correspondance -->
+                        <div class="col-md-6">
+                            <label for="num_correspondance" class="form-label required-field">
+                                <i class="fas fa-hashtag me-1"></i>N° Correspondance
+                            </label>
+                            <div class="input-group">
                                 <input type="text" class="form-control" id="num_correspondance" 
-                                       name="num_correspondance" value="<?= htmlspecialchars($archive['num_correspondance']) ?>" 
-                                       list="correspondanceList" required
-                                       placeholder="Ex: ARCH-2023-001">
+                                    name="num_correspondance" value="<?= htmlspecialchars($archive['num_correspondance']) ?>" 
+                                    list="correspondanceList" required
+                                    placeholder="Ex: ARCH-2023-001">
                                 <datalist id="correspondanceList">
                                     <?php foreach ($correspondances as $corresp): ?>
                                         <option value="<?= htmlspecialchars($corresp) ?>">
                                     <?php endforeach; ?>
                                 </datalist>
-                                <div class="invalid-feedback">
-                                    Saisissez un numéro valide.
-                                </div>
                             </div>
-                            
-                            <!-- Fichier PDF -->
-                            <div class="col-12">
-                                <label class="form-label">Document PDF</label>
-                                <div class="file-upload-container" onclick="document.getElementById('pdf_archive').click()">
-                                    <i class="bi bi-file-earmark-pdf fs-1 text-danger mb-2"></i>
-                                    <p class="mb-3" id="fileLabel">
-                                        <?php if (!empty($archive['pdf_archive'])): ?>
-                                            <span class="current-file">Fichier actuel:</span> <?= basename($archive['pdf_archive']) ?>
-                                        <?php else: ?>
-                                            Glissez-déposez ou cliquez pour sélectionner
-                                        <?php endif; ?>
+                            <small class="text-muted">Format recommandé: XXX-AAAA-NNN</small>
+                            <div class="invalid-feedback">
+                                Veuillez saisir un numéro de correspondance valide.
+                            </div>
+                        </div>
+                        
+                        <!-- Commentaire -->
+                        <div class="col-12">
+                            <label for="commentaire" class="form-label">
+                                <i class="fas fa-comment me-1"></i>Commentaire
+                            </label>
+                            <textarea class="form-control" id="commentaire" name="commentaire" 
+                                    rows="4" placeholder="Description ou notes supplémentaires..."><?= htmlspecialchars($archive['commentaire']) ?></textarea>
+                        </div>
+                        
+                        <!-- Fichier PDF -->
+                        <div class="col-12">
+                            <label for="pdf_archive" class="form-label">
+                                <i class="fas fa-file-pdf me-1"></i>Document PDF
+                            </label>
+                            <div class="file-upload">
+                                <label class="file-upload-label" id="file-label">
+                                    <i class="fas fa-cloud-upload-alt me-2"></i>
+                                    <span id="file-text">Glissez-déposez ou cliquez pour changer le fichier</span>
+                                    <small class="text-muted mt-2" id="file-info">PDF uniquement (max 5MB)</small>
+                                </label>
+                                <input type="file" class="file-upload-input" id="pdf_archive" 
+                                    name="pdf_archive" accept=".pdf">
+                            </div>
+                            <?php if (!empty($archive['pdf_archive'])): ?>
+                                <div class="mt-2">
+                                    <p class="mb-1">
+                                        <i class="fas fa-file-pdf text-danger me-1"></i>
+                                        Fichier actuel : 
+                                        <a href="../../uploads/<?= htmlspecialchars($archive['pdf_archive']) ?>" 
+                                           target="_blank" 
+                                           class="text-decoration-none">
+                                            <?= htmlspecialchars(basename($archive['pdf_archive'])) ?>
+                                        </a>
+                                        <button type="button" class="btn btn-sm btn-outline-danger ms-2" id="removeFile">
+                                            <i class="fas fa-trash-alt"></i> Supprimer
+                                        </button>
                                     </p>
-                                    <input type="file" class="d-none" id="pdf_archive" 
-                                           name="pdf_archive" accept=".pdf">
-                                    <small class="text-muted">Taille max: 5MB - Format: PDF uniquement (Laissez vide pour conserver le fichier actuel)</small>
+                                    <small class="text-muted">Laissez vide pour conserver le fichier actuel</small>
+                                    <input type="hidden" name="current_pdf" value="<?= htmlspecialchars($archive['pdf_archive']) ?>">
                                 </div>
-                            </div>
-                            
-                            <!-- Commentaire -->
-                            <div class="col-12">
-                                <label for="commentaire" class="form-label">Commentaire</label>
-                                <textarea class="form-control" id="commentaire" name="commentaire" 
-                                          rows="4" placeholder="Description ou notes supplémentaires..."><?= htmlspecialchars($archive['commentaire']) ?></textarea>
+                            <?php endif; ?>
+                            <div class="d-flex justify-content-between align-items-center mt-2">
+                                <small class="text-muted">Format PDF uniquement</small>
+                                <small class="text-muted">Taille max: 5MB</small>
                             </div>
                         </div>
                         
                         <!-- Boutons -->
-                        <div class="d-flex justify-content-end gap-3 pt-3 border-top">
-                            <a href="liste_archive.php" class="btn btn-outline-secondary">
-                                <i class="bi bi-arrow-left me-1"></i> Annuler
-                            </a>
-                            <button type="button" class="btn btn-submit text-white" id="submitBtn">
-                                <i class="bi bi-save me-1"></i> Enregistrer
-                            </button>
+                        <div class="col-12 mt-4">
+                            <div class="d-flex justify-content-end gap-3">
+                                <a href="liste_archive.php" class="btn btn-cancel">
+                                    <i class="fas fa-times me-2"></i>Annuler
+                                </a>
+                                <button type="button" class="btn btn-submit" data-bs-toggle="modal" data-bs-target="#confirmModal">
+                                    <i class="fas fa-save me-2"></i>Mettre à jour
+                                </button>
+                            </div>
                         </div>
-                    </form>
-                </div>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
 
     <!-- Modal de confirmation -->
-    <div class="modal fade" id="confirmationModal" tabindex="-1" aria-hidden="true">
+    <div class="modal fade modal-custom" id="confirmModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
-                <div class="modal-header bg-primary text-white">
-                    <h5 class="modal-title"><i class="bi bi-exclamation-triangle-fill me-2"></i>Confirmation</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-edit me-2"></i>Confirmer la modification
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <p>Voulez-vous vraiment enregistrer ces modifications ?</p>
-                    <div class="alert alert-info">
-                        <i class="bi bi-info-circle-fill me-2"></i>
-                        Cette action mettra à jour définitivement l'archive.
+                    <p>Voulez-vous vraiment modifier cette archive ?</p>
+                    <div class="alert alert-info mt-3">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-info-circle me-3 fs-4"></i>
+                            <div>
+                                <strong>Numéro :</strong> 
+                                <div id="numeroPreview" class="fw-bold mt-1"><?= htmlspecialchars($archive['num_correspondance']) ?></div>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
-                        <i class="bi bi-x-circle me-1"></i> Annuler
+                        <i class="fas fa-times me-1"></i>Annuler
                     </button>
-                    <button type="button" class="btn btn-primary" id="confirmSubmitBtn">
-                        <i class="bi bi-check-circle me-1"></i> Confirmer
+                    <button type="button" class="btn btn-success" id="confirmSave">
+                        <i class="fas fa-check me-1"></i>Confirmer
                     </button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- JavaScript -->
+    <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    
     <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const form = document.getElementById('archiveForm');
-        const fileInput = document.getElementById('pdf_archive');
-        const fileLabel = document.getElementById('fileLabel');
-        const submitBtn = document.getElementById('submitBtn');
-        const confirmModal = new bootstrap.Modal('#confirmationModal');
-        
-        // Validation du formulaire
-        form.addEventListener('submit', function(e) {
-            if (!form.checkValidity()) {
-                e.preventDefault();
-                e.stopPropagation();
-            }
-            form.classList.add('was-validated');
-        }, false);
-        
-        // Gestion du fichier
-        fileInput.addEventListener('change', function() {
-            if (this.files.length > 0) {
-                fileLabel.innerHTML = `<span class="current-file">Nouveau fichier:</span> ${this.files[0].name}`;
-            } else if (<?= !empty($archive['pdf_archive']) ? 'true' : 'false' ?>) {
-                fileLabel.innerHTML = `<span class="current-file">Fichier actuel:</span> <?= !empty($archive['pdf_archive']) ? basename($archive['pdf_archive']) : '' ?>`;
-            } else {
-                fileLabel.textContent = 'Glissez-déposez ou cliquez pour sélectionner';
-            }
-        });
-        
-        // Drag and drop
-        const uploadContainer = document.querySelector('.file-upload-container');
-        
-        ['dragover', 'dragenter'].forEach(event => {
-            uploadContainer.addEventListener(event, (e) => {
-                e.preventDefault();
-                uploadContainer.style.borderColor = '#0056b3';
-                uploadContainer.style.backgroundColor = '#f0f7ff';
-            });
-        });
-        
-        ['dragleave', 'dragend'].forEach(event => {
-            uploadContainer.addEventListener(event, () => {
-                uploadContainer.style.borderColor = '#dee2e6';
-                uploadContainer.style.backgroundColor = '';
-            });
-        });
-        
-        uploadContainer.addEventListener('drop', (e) => {
-            e.preventDefault();
-            uploadContainer.style.borderColor = '#dee2e6';
-            uploadContainer.style.backgroundColor = '';
+        document.addEventListener('DOMContentLoaded', function() {
+            // Gestion de l'affichage du nom du fichier
+            const fileInput = document.getElementById('pdf_archive');
+            const fileText = document.getElementById('file-text');
+            const fileInfo = document.getElementById('file-info');
             
-            if (e.dataTransfer.files.length) {
-                fileInput.files = e.dataTransfer.files;
-                fileLabel.innerHTML = `<span class="current-file">Nouveau fichier:</span> ${e.dataTransfer.files[0].name}`;
-            }
-        });
-        
-        // Confirmation avant soumission
-        submitBtn.addEventListener('click', function() {
-            if (form.checkValidity()) {
-                confirmModal.show();
-            } else {
-                form.classList.add('was-validated');
-                // Scroll vers le premier champ invalide
-                const invalidField = form.querySelector(':invalid');
-                if (invalidField) {
-                    invalidField.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    invalidField.focus();
+            fileInput.addEventListener('change', function(e) {
+                if (this.files.length > 0) {
+                    const file = this.files[0];
+                    fileText.textContent = file.name;
+                    fileInfo.textContent = `Taille: ${formatFileSize(file.size)}`;
+                    
+                    // Vérification du type de fichier
+                    if (!file.name.toLowerCase().endsWith('.pdf')) {
+                        alert('Veuillez sélectionner un fichier PDF uniquement.');
+                        this.value = '';
+                        fileText.textContent = 'Glissez-déposez ou cliquez pour changer le fichier';
+                        fileInfo.textContent = 'PDF uniquement (max 5MB)';
+                    }
+                    
+                    // Vérification de la taille
+                    if (file.size > 5 * 1024 * 1024) { // 5MB
+                        alert('Le fichier est trop volumineux. Taille maximum: 5MB.');
+                        this.value = '';
+                        fileText.textContent = 'Glissez-déposez ou cliquez pour changer le fichier';
+                        fileInfo.textContent = 'PDF uniquement (max 5MB)';
+                    }
                 }
+            });
+
+            // Formatage de la taille du fichier
+            function formatFileSize(bytes) {
+                if (bytes === 0) return '0 Bytes';
+                const k = 1024;
+                const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
             }
-        });
-        
-        // Soumission AJAX
-        document.getElementById('confirmSubmitBtn').addEventListener('click', function() {
-            const btn = this;
-            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Enregistrement...';
-            btn.disabled = true;
-            
-            const formData = new FormData(form);
-            
-            fetch('', {
-                method: 'POST',
-                body: formData
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    confirmModal.hide();
-                    Swal.fire({
-                        title: 'Succès!',
-                        text: data.message,
-                        icon: 'success',
-                        timer: 2000,
-                        showConfirmButton: false
-                    }).then(() => {
-                        window.location.href = data.redirect || 'liste_archive.php';
-                    });
+
+            // Gestion de la confirmation - SIMPLIFIÉE
+            document.getElementById('confirmSave').addEventListener('click', function() {
+                // Valider le formulaire avant soumission
+                const form = document.getElementById('archiveForm');
+                if (form.checkValidity()) {
+                    // Soumettre le formulaire directement
+                    form.submit();
                 } else {
-                    throw new Error(data.message);
+                    // Afficher les erreurs de validation
+                    form.reportValidity();
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('confirmModal'));
+                    modal.hide();
                 }
-            })
-            .catch(error => {
-                btn.innerHTML = '<i class="bi bi-check-circle me-1"></i> Confirmer';
-                btn.disabled = false;
-                Swal.fire({
-                    title: 'Erreur!',
-                    text: error.message,
-                    icon: 'error'
+            });
+
+            // Mise à jour de la prévisualisation
+            function updateNumeroPreview() {
+                const type = document.getElementById('type_archivage').value;
+                const numero = document.getElementById('num_correspondance').value;
+                
+                let previewText = numero;
+                if (type) {
+                    const typeLabel = document.querySelector(`#type_archivage option[value="${type}"]`).textContent;
+                    previewText += ` (${typeLabel})`;
+                }
+                
+                document.getElementById('numeroPreview').textContent = previewText;
+            }
+
+            // Écouter les changements pour mettre à jour la prévisualisation
+            document.getElementById('type_archivage').addEventListener('change', updateNumeroPreview);
+            document.getElementById('num_correspondance').addEventListener('input', updateNumeroPreview);
+
+            // Initialiser la prévisualisation
+            updateNumeroPreview();
+            
+            // Fermer les alertes automatiquement après 5 secondes
+            const alerts = document.querySelectorAll('.alert-modern');
+            alerts.forEach(alert => {
+                setTimeout(() => {
+                    const bsAlert = bootstrap.Alert.getOrCreateInstance(alert);
+                    bsAlert.close();
+                }, 5000);
+            });
+
+            // Gestion de la suppression du fichier
+            const removeFileBtn = document.getElementById('removeFile');
+            if (removeFileBtn) {
+                removeFileBtn.addEventListener('click', function() {
+                    if (confirm('Voulez-vous vraiment supprimer le fichier PDF actuel ?')) {
+                        // Créer un champ caché pour indiquer la suppression
+                        const input = document.createElement('input');
+                        input.type = 'hidden';
+                        input.name = 'remove_pdf';
+                        input.value = '1';
+                        document.getElementById('archiveForm').appendChild(input);
+                        
+                        // Masquer l'affichage du fichier actuel
+                        const currentFileDiv = this.closest('div');
+                        if (currentFileDiv) {
+                            currentFileDiv.style.display = 'none';
+                        }
+                        
+                        // Mettre à jour le message
+                        if (fileText) {
+                            fileText.textContent = 'Aucun fichier sélectionné';
+                        }
+                        if (fileInfo) {
+                            fileInfo.textContent = 'PDF uniquement (max 5MB)';
+                        }
+                    }
                 });
-            });
+            }
+
+            // Drag and drop pour le fichier
+            const fileLabel = document.getElementById('file-label');
+            if (fileLabel) {
+                fileLabel.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    this.style.backgroundColor = 'rgba(52, 152, 219, 0.15)';
+                    this.style.borderColor = '#2980b9';
+                });
+                
+                fileLabel.addEventListener('dragleave', function(e) {
+                    e.preventDefault();
+                    this.style.backgroundColor = 'rgba(52, 152, 219, 0.05)';
+                    this.style.borderColor = '#3498db';
+                });
+                
+                fileLabel.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    this.style.backgroundColor = 'rgba(52, 152, 219, 0.05)';
+                    this.style.borderColor = '#3498db';
+                    
+                    if (e.dataTransfer.files.length) {
+                        fileInput.files = e.dataTransfer.files;
+                        fileInput.dispatchEvent(new Event('change'));
+                    }
+                });
+            }
         });
-        
-        // Affichage des messages d'erreur de session
-        <?php if (isset($_SESSION['error_message'])): ?>
-            Swal.fire({
-                title: 'Erreur!',
-                text: '<?= addslashes($_SESSION['error_message']) ?>',
-                icon: 'error'
-            });
-            <?php unset($_SESSION['error_message']); ?>
-        <?php endif; ?>
-    });
     </script>
 </body>
 </html>

@@ -21,6 +21,12 @@ function enregistrerCourrier($connexion, $data, &$errors = []) {
             $checkQuery = "SELECT id_courrier FROM courrier WHERE Numero_Courrier = '$numero'";
             $result = mysqli_query($connexion, $checkQuery);
             
+            // CORRECTION : Vérifier si la requête a réussi
+            if ($result === false) {
+                $errors['database'] = "Erreur lors de la vérification du numéro: " . mysqli_error($connexion);
+                return false;
+            }
+            
             if (mysqli_num_rows($result) > 0) {
                 $errors['Numero_Courrier'] = "Ce numéro de courrier existe déjà";
             }
@@ -92,9 +98,15 @@ function modifierCourrier($connexion, $id, $data, &$errors = []) {
             $errors['Numero_Courrier'] = "Format invalide. Le format doit être COUR-AAAA-NNN";
         } else {
             // Vérification de l'unicité du numéro (en excluant l'enregistrement actuel)
-            $checkQuery = "SELECT id_courrier FROM courriercsa 
+            $checkQuery = "SELECT id_courrier FROM courrier 
                           WHERE Numero_Courrier = '$numero' AND id_courrier != $id";
             $result = mysqli_query($connexion, $checkQuery);
+            
+            // CORRECTION : Vérifier si la requête a réussi AVANT d'utiliser mysqli_num_rows
+            if ($result === false) {
+                $errors['database'] = "Erreur lors de la vérification du numéro: " . mysqli_error($connexion);
+                return false;
+            }
             
             if (mysqli_num_rows($result) > 0) {
                 $errors['Numero_Courrier'] = "Ce numéro de courrier est déjà utilisé par un autre courrier";
@@ -154,6 +166,12 @@ function getListeCourrier($connexion, $limit = 1000) {
     $query = "SELECT * FROM courrier ORDER BY id_courrier DESC LIMIT $limit";
     $result = mysqli_query($connexion, $query);
     
+    // CORRECTION : Vérifier si la requête a réussi
+    if ($result === false) {
+        error_log("Erreur SQL dans getListeCourrier: " . mysqli_error($connexion));
+        return [];
+    }
+    
     $courriers = [];
     while ($row = mysqli_fetch_assoc($result)) {
         $courriers[] = $row;
@@ -161,7 +179,6 @@ function getListeCourrier($connexion, $limit = 1000) {
     
     return $courriers;
 }
-
 
 /**
  * Récupère un courrier par son ID
@@ -171,7 +188,18 @@ function getCourrierById($connexion, $id) {
     $query = "SELECT * FROM courrier WHERE id_courrier = $id";
     $result = mysqli_query($connexion, $query);
     
-    return mysqli_fetch_assoc($result);
+    // CORRECTION : Vérifier si la requête a réussi
+    if ($result === false) {
+        error_log("Erreur SQL dans getCourrierById: " . mysqli_error($connexion));
+        return false;
+    }
+    
+    // Vérifier si un résultat existe
+    if (mysqli_num_rows($result) > 0) {
+        return mysqli_fetch_assoc($result);
+    }
+    
+    return false;
 }
 
 /**
@@ -179,7 +207,8 @@ function getCourrierById($connexion, $id) {
  */
 function supprimerCourrier($connexion, $id) {
     // Vérification que l'ID existe
-    if (!getCourrierById($connexion, $id)) {
+    $courrier = getCourrierById($connexion, $id);
+    if (!$courrier) {
         throw new Exception("Le courrier avec l'ID $id n'existe pas");
     }
 
@@ -192,7 +221,6 @@ function supprimerCourrier($connexion, $id) {
 /**
  * Récupère les courriers filtrés avec pagination
  */
-
 function getFilteredCourrier($connexion, $filters = [], $page = 1, $itemsPerPage = 10) {
     $query = "SELECT * FROM courrier WHERE 1=1";
     $params = [];
@@ -225,6 +253,12 @@ function getFilteredCourrier($connexion, $filters = [], $page = 1, $itemsPerPage
     $query .= " ORDER BY id_courrier DESC LIMIT $offset, $itemsPerPage";
     
     $result = mysqli_query($connexion, $query);
+    
+    // CORRECTION : Vérifier si la requête a réussi
+    if ($result === false) {
+        error_log("Erreur SQL dans getFilteredCourrier: " . mysqli_error($connexion));
+        return [];
+    }
     
     $courriers = [];
     while ($row = mysqli_fetch_assoc($result)) {
@@ -261,6 +295,13 @@ function countFilteredCourriers($connexion, $filters = []) {
     }
     
     $result = mysqli_query($connexion, $query);
+    
+    // CORRECTION : Vérifier si la requête a réussi
+    if ($result === false) {
+        error_log("Erreur SQL dans countFilteredCourriers: " . mysqli_error($connexion));
+        return 0;
+    }
+    
     $row = mysqli_fetch_assoc($result);
     
     return (int)$row['total'];
@@ -274,7 +315,29 @@ function getDernierNumeroCourrier($connexion, $annee) {
               FROM courrier 
               WHERE Numero_Courrier LIKE 'COUR-$annee-%'";
     $result = mysqli_query($connexion, $query);
+    
+    // CORRECTION : Vérifier si la requête a réussi
+    if ($result === false) {
+        error_log("Erreur SQL dans getDernierNumeroCourrier: " . mysqli_error($connexion));
+        return 0;
+    }
+    
     $row = mysqli_fetch_assoc($result);
     return $row['dernier_num'] ?? 0;
+}
+
+// Fonction de débogage pour vérifier les tables existantes
+function debugTables($connexion) {
+    $result = mysqli_query($connexion, "SHOW TABLES");
+    if ($result === false) {
+        return "Erreur lors de la récupération des tables: " . mysqli_error($connexion);
+    }
+    
+    $tables = [];
+    while ($row = mysqli_fetch_array($result)) {
+        $tables[] = $row[0];
+    }
+    
+    return "Tables existantes: " . implode(", ", $tables);
 }
 ?>

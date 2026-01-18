@@ -182,7 +182,7 @@ if (empty($_SESSION['username'])) {
     <header class="s-header fixed-top" style="background-color: #0076FF">
         <div class="header-content">
             <div class="header-logo">
-                <a class="site-logo" href="/courrier_coud/profils/courrier/dashboard.php">
+                <a class="site-logo" href="#">
                     <img src="/courrier_coud/assets/images/logo.png" alt="Logo COURRIER_COUD" />
                 </a>
                 <div class="institution-name" style="color: #fff; margin-top: 3px;">COURRIERS COUD</div>
@@ -190,16 +190,21 @@ if (empty($_SESSION['username'])) {
 
             <div class="header-nav-right ">
                 <ul class="header-nav" id="main-nav">
+                    <?php if(!isset($_SESSION['Fonction']) || $_SESSION['Fonction'] !== 'superadmin'): ?>
                     <li class="nav-item <?= in_array(basename($_SERVER['PHP_SELF']),  ['dashboard.php','view_courrier.php']) ? 'active' : '' ?>">
                         <a class="btn--primary text-white" href="/courrier_coud/profils/dashboards/dashboard.php">
                             <i class="fa fa-dashboard" aria-hidden="true"></i> TABLEAU DE BORD
                         </a>
                     </li>
+                    <?php endif; ?>
+                    <?php if(!isset($_SESSION['Fonction']) || $_SESSION['Fonction'] !== 'superadmin'): ?>
                     <li class="nav-item <?= in_array(basename($_SERVER['PHP_SELF']), ['liste_courriers.php', 'ajouter_courrier.php', 'modifier_courrier.php']) ? 'active' : '' ?>">
                         <a class="btn--primary text-white" href="/courrier_coud/profils/courrier/liste_courriers.php">
                             <i class="fas fa-envelope" aria-hidden="true"></i> COURRIERS
                         </a>
                     </li>
+                    <?php endif; ?>
+                    <?php if(!isset($_SESSION['Fonction']) || $_SESSION['Fonction'] !== 'superadmin'): ?>
                     <li class="nav-item <?= in_array(basename($_SERVER['PHP_SELF']),
                      ['liste_archive.php', 'liste_factures.php', 'modifier_archive.php', 'modifier_facture.php', 'ajouter_archive.php','ajouter_facture.php']) ?
                       'active' : '' ?>">
@@ -207,7 +212,8 @@ if (empty($_SESSION['username'])) {
                             <i class="fas fa-box-archive" aria-hidden="true"></i> ARCHIVES
                         </a>
                     </li>
-                    <?php if(!isset($_SESSION['Fonction']) || $_SESSION['Fonction'] !== 'assistant_courrier' && $_SESSION['Fonction'] !== 'directeur'): ?>
+                    <?php endif; ?>
+                    <?php if(!isset($_SESSION['Fonction']) || $_SESSION['Fonction'] !== 'assistant_courrier' && $_SESSION['Fonction'] !== 'directeur' && $_SESSION['Fonction'] !== 'superadmin'): ?>
                     <li class="nav-item <?= in_array(basename($_SERVER['PHP_SELF']),['liste_suivi_courriers.php', 'ajouter_suivi_courrier.php', 'modifier_suivi_courrier.php']) ? 'active' : '' ?>">
                         <a class="btn--primary text-white" href="/courrier_coud/profils/suivis/liste_suivi_courriers.php">
                             <i class="fas fa-eye" aria-hidden="true"></i> SUIVIS

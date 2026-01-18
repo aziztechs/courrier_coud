@@ -28,7 +28,7 @@ Pour installer et exécuter ce projet localement, suivez les étapes ci-dessous 
 
 2. **Cloner le dépôt** :
    ```bash
-   git clone https://github.com/votre-repo/courrier_coud.git
+   git clone https://github.com/aziztechs/courrier_coud.git
    cd courrier_coud
    ```
 
@@ -57,7 +57,7 @@ Pour installer et exécuter ce projet localement, suivez les étapes ci-dessous 
 
 2. **Configuration** :
    ```bash
-   git clone https://github.com/votre-repo/courrier_coud.git
+   git clone https://github.com/aziztechs/courrier_coud.git
    cd courrier_coud
    cp config.sample.php config.php
 

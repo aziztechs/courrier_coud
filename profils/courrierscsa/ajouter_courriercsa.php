@@ -20,6 +20,8 @@ $formData = [
     'objet' => $_POST['objet'] ?? ''
 ];
 
+// Générer un numéro par défaut
+$defaultNumero = 'COUR-' . date('Y') . '-' . str_pad(mt_rand(1, 999), 3, '0', STR_PAD_LEFT);
 ?>
 
 <!DOCTYPE html>
@@ -27,144 +29,189 @@ $formData = [
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>COUD: AJOUTER COURRIER</title>
-    <link rel="shortcut icon" href="log.gif" type="image/x-icon">
-    <link rel="stylesheet" href="css/form.css" />
-    <link rel="stylesheet" href="../../assets/css/usersliste.css" />
-    <link rel="stylesheet" href="../courrier/css/form.css"/>
+    <title>COUD: AJOUTER COURRIER CSA</title>
+    <link rel="shortcut icon" href="/courrier_coud/assets/images/log.gif" type="image/x-icon">
     
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Flatpickr -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="../../assets/css/form_courrier.css">
 </head>
 
 <body>
     <?php include('../../headcsa.php'); ?>
     
-    <div class="info-banner text-white d-flex justify-content-center align-items-center"
-         style="height: 140px; background-color: #0056b3;">
-        <div class="welcome-text"></div>
-        <div class="user-info-section">
-            <p class="lead">Espace Administration : Ajouter Courrier !<br>
-                <span>
-                    (<?php echo $_SESSION['Prenom'] . ' ' . $_SESSION['Nom'] . ' - ' . $_SESSION['Fonction']; ?>)
-                </span>
-            </p>
+    <!-- Header moderne -->
+    <div class="dashboard-header">
+        <div class="container-fluid py-3">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h1 class="mb-2"><i class="fas fa-plus-circle me-2"></i>Nouveau Courrier</h1>
+                    <div class="welcome-text">Ajouter un nouveau courrier - Secrétariat CSA</div>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <div class="user-info-section d-inline-block">
+                        <p class="mb-0">
+                            <i class="fas fa-user-circle me-2"></i>
+                            <strong><?= htmlspecialchars($_SESSION['Prenom'] . ' ' . $_SESSION['Nom']) ?></strong>
+                            <br>
+                            <small><?= htmlspecialchars($_SESSION['Fonction']) ?></small>
+                        </p>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
-    <div class="container-fluid py-4">
+    <div class="container-fluid py-3">
         <div class="form-container">
-            <div class="form-header d-flex justify-content-between align-items-center">
-                <h3 class="text-primary mt-2"><i class="fas fa-plus-circle m-2"></i>NOUVEAU COURRIER</h3>
+            <div class="form-header">
+                <h3><i class="fas fa-envelope me-2"></i>Nouveau Courrier</h3>
             </div>
 
-            <?php if (isset($_SESSION['message'])): ?>
-                <div class="alert alert-<?= $_SESSION['message_type'] ?> alert-dismissible fade show">
-                    <?= $_SESSION['message'] ?>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-                <?php unset($_SESSION['message']); unset($_SESSION['message_type']); ?>
-            <?php endif; ?>
-
-            <form id="courrierForm" method="post" enctype="multipart/form-data">
-                <div class="row g-3">
-                    <!-- Numéro généré automatiquement -->
-                    <div class="col-md-6">
-                        <label class="form-label">Numéro du courrier</label>
-                            <input type="text" class="form-control" id="numero_courrier" name="numero_courrier"
-                                   placeholder="N° Courrier" required>
-                            <small class="text-muted d-block">Format: COUR-AAAA-NNN</small>
-                    </div>
-
-                    <!-- Date -->
-                    <div class="col-md-6">
-                        <label for="date" class="form-label required-field">Date</label>
-                        <input type="date" class="form-control" id="date" name="date" required
-                               value="<?= date('Y-m-d') ?>">
-                    </div>
-
-                    <!-- Nature -->
-                    <div class="col-md-6">
-                        <label for="nature" class="form-label required-field">Nature</label>
-                        <select class="form-select" id="nature" name="nature" required>
-                            <option value="">Sélectionner...</option>
-                            <option value="arrive">Arrivé</option>
-                            <option value="depart">Départ</option>
-                        </select>
-                    </div>
-
-                    <!-- Type -->
-                    <div class="col-md-6">
-                        <label for="type" class="form-label required-field">Type</label>
-                        <select class="form-select" id="type" name="type" required>
-                            <option value="">Sélectionner...</option>
-                            <option value="interne">Interne</option>
-                            <option value="externe">Externe</option>
-                        </select>
-                    </div>
-
-                    <!-- Expéditeur -->
-                    <div class="col-6">
-                        <label for="expediteur" class="form-label required-field">Expéditeur / Destinataire</label>
-                        <input type="text" class="form-control" id="expediteur" name="expediteur" required>
-                    </div>
-
-                    <!-- Objet -->
-                    <div class="col-6">
-                        <label for="objet" class="form-label required-field">Objet</label>
-                        <textarea class="form-control" id="objet" name="objet" rows="3" required></textarea>
-                    </div>
-
-                    <!-- Fichier PDF -->
-                    <div class="col-12">
-                        <label for="pdf" class="form-label">Fichier PDF</label>
-                        <div class="file-upload">
-                            <label class="file-upload-label" id="file-label">
-                                <i class="fas fa-cloud-upload-alt me-2"></i>
-                                <span id="file-text">Choisir un fichier</span>
-                            </label>
-                            <input type="file" class="file-upload-input" id="pdf" name="pdf" accept=".pdf">
+            <div class="form-body">
+                <?php if (isset($_SESSION['message'])): ?>
+                    <div class="alert alert-<?= $_SESSION['message_type'] ?> alert-modern alert-dismissible fade show">
+                        <div class="d-flex align-items-center">
+                            <i class="fas <?= $_SESSION['message_type'] == 'success' ? 'fa-check-circle' : ($_SESSION['message_type'] == 'danger' ? 'fa-exclamation-circle' : 'fa-info-circle') ?> me-3"></i>
+                            <div><?= $_SESSION['message'] ?></div>
                         </div>
-                        <small class="text-muted">Format PDF uniquement (max 5MB)</small>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
+                    <?php unset($_SESSION['message'], $_SESSION['message_type']); ?>
+                <?php endif; ?>
 
-                    <!-- Boutons -->
-                    <div class="col-12 mt-4">
-                        <button type="button" class="btn btn-primary me-2" data-bs-toggle="modal" data-bs-target="#confirmModal">
-                            <i class="fas fa-save me-2"></i>Enregistrer
-                        </button>
-                        <a href="liste_courrierscsa.php" class="btn btn-outline-secondary">
-                            <i class="fas fa-times me-2"></i>Annuler
-                        </a>
+                <form id="courrierForm" method="post" enctype="multipart/form-data">
+                    <div class="row g-3">
+                        <!-- Numéro du courrier -->
+                        <div class="col-md-6">
+                            <label for="numero_courrier" class="form-label required-field">
+                                <i class="fas fa-hashtag me-1"></i>Numéro du courrier
+                            </label>
+                            <input type="text" class="form-control" id="numero_courrier" name="numero_courrier"
+                                   value="<?= htmlspecialchars($formData['numero_courrier'] ?: $defaultNumero) ?>"
+                                   placeholder="Ex: COUR-2024-001" required>
+                            <small class="text-muted">Format recommandé: COUR-AAAA-NNN</small>
+                        </div>
+
+                        <!-- Date -->
+                        <div class="col-md-6">
+                            <label for="date" class="form-label required-field">
+                                <i class="fas fa-calendar-alt me-1"></i>Date
+                            </label>
+                            <input type="date" class="form-control" id="date" name="date" required
+                                   value="<?= htmlspecialchars($formData['date']) ?>">
+                        </div>
+
+                        <!-- Nature -->
+                        <div class="col-md-6">
+                            <label for="nature" class="form-label required-field">
+                                <i class="fas fa-exchange-alt me-1"></i>Nature
+                            </label>
+                            <select class="form-select" id="nature" name="nature" required>
+                                <option value="">Sélectionner...</option>
+                                <option value="arrive" <?= $formData['nature'] == 'arrive' ? 'selected' : '' ?>>Arrivée</option>
+                                <option value="depart" <?= $formData['nature'] == 'depart' ? 'selected' : '' ?>>Départ</option>
+                            </select>
+                        </div>
+
+                        <!-- Type -->
+                        <div class="col-md-6">
+                            <label for="type" class="form-label required-field">
+                                <i class="fas fa-tag me-1"></i>Type
+                            </label>
+                            <select class="form-select" id="type" name="type" required>
+                                <option value="">Sélectionner...</option>
+                                <option value="interne" <?= $formData['type'] == 'interne' ? 'selected' : '' ?>>Interne</option>
+                                <option value="externe" <?= $formData['type'] == 'externe' ? 'selected' : '' ?>>Externe</option>
+                            </select>
+                        </div>
+
+                        <!-- Expéditeur/Destinataire -->
+                        <div class="col-md-6">
+                            <label for="expediteur" class="form-label required-field">
+                                <i class="fas fa-user me-1"></i>Expéditeur / Destinataire
+                            </label>
+                            <input type="text" class="form-control" id="expediteur" name="expediteur" 
+                                   value="<?= htmlspecialchars($formData['expediteur']) ?>"
+                                   placeholder="Nom de l'expéditeur ou destinataire" required>
+                        </div>
+
+                        <!-- Objet -->
+                        <div class="col-md-6">
+                            <label for="objet" class="form-label required-field">
+                                <i class="fas fa-file-alt me-1"></i>Objet
+                            </label>
+                            <textarea class="form-control" id="objet" name="objet" rows="3" 
+                                      placeholder="Objet du courrier" required><?= htmlspecialchars($formData['objet']) ?></textarea>
+                        </div>
+
+                        <!-- Fichier PDF -->
+                        <div class="col-12">
+                            <label for="pdf" class="form-label">
+                                <i class="fas fa-file-pdf me-1"></i>Fichier PDF
+                            </label>
+                            <div class="file-upload">
+                                <label class="file-upload-label" id="file-label">
+                                    <i class="fas fa-cloud-upload-alt me-2"></i>
+                                    <span id="file-text">Glissez-déposez ou cliquez pour choisir un fichier</span>
+                                    <small class="text-muted mt-2" id="file-info">PDF uniquement (max 5MB)</small>
+                                </label>
+                                <input type="file" class="file-upload-input" id="pdf" name="pdf" accept=".pdf">
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mt-2">
+                                <small class="text-muted">Format PDF uniquement</small>
+                                <small class="text-muted">Taille max: 5MB</small>
+                            </div>
+                        </div>
+
+                        <!-- Boutons -->
+                        <div class="col-12 mt-4">
+                            <div class="d-flex justify-content-end gap-3">
+                                <a href="liste_courrierscsa.php" class="btn btn-cancel">
+                                    <i class="fas fa-times me-2"></i>Annuler
+                                </a>
+                                <button type="button" class="btn btn-submit" data-bs-toggle="modal" data-bs-target="#confirmModal">
+                                    <i class="fas fa-save me-2"></i>Enregistrer
+                                </button>
+                            </div>
+                        </div>
                     </div>
-                </div>
-            </form>
+                </form>
+            </div>
         </div>
     </div>
 
     <!-- Modal de confirmation -->
-    <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
+    <div class="modal fade modal-custom" id="confirmModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
-                <div class="modal-header bg-primary text-white">
-                    <h5 class="modal-title" id="confirmModalLabel">Confirmer l'enregistrement</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-check-circle me-2"></i>Confirmer l'enregistrement
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     <p>Voulez-vous vraiment enregistrer ce nouveau courrier ?</p>
-                    <div class="alert alert-info">
-                        <strong>Numéro attribué :</strong> 
-                        <span id="numeroPreview">COUR-<?= date('Y') ?>-NNN</span>
+                    <div class="alert alert-info mt-3">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-info-circle me-3 fs-4"></i>
+                            <div>
+                                <strong>Numéro attribué :</strong> 
+                                <div id="numeroPreview" class="fw-bold mt-1"><?= $defaultNumero ?></div>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
-                    <button type="button" class="btn btn-primary" id="confirmSave">
-                        <i class="fas fa-check me-2"></i>Confirmer
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-1"></i>Annuler
+                    </button>
+                    <button type="button" class="btn btn-success" id="confirmSave">
+                        <i class="fas fa-check me-1"></i>Confirmer
                     </button>
                 </div>
             </div>
@@ -172,22 +219,32 @@ $formData = [
     </div>
 
     <!-- Modal de succès -->
-    <div class="modal fade" id="successModal" tabindex="-1" aria-hidden="true">
+    <div class="modal fade modal-custom" id="successModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
-                <div class="modal-body text-center p-5">
+                <div class="modal-body success-modal">
                     <div class="success-modal-icon">
                         <i class="fas fa-check-circle"></i>
                     </div>
-                    <h3 class="text-success mb-3">Enregistrement réussi !</h3>
-                    <p>Le courrier a été enregistré avec succès.</p>
-                    <p class="fw-bold">Numéro: <?= $_SESSION['nouveau_courrier'] ?? '' ?></p>
-                    <div class="mt-4">
-                        <button type="button" class="btn btn-success me-3" data-bs-dismiss="modal">
-                            <i class="fas fa-plus me-1"></i> Ajouter un autre
+                    <h3 class="text-success mb-3">Courrier enregistré !</h3>
+                    <p>Le courrier a été enregistré avec succès dans le système.</p>
+                    <?php if (isset($_SESSION['nouveau_courrier'])): ?>
+                        <div class="alert alert-success mt-3">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-hashtag me-3"></i>
+                                <div>
+                                    <strong>Numéro attribué :</strong>
+                                    <div class="fw-bold mt-1"><?= htmlspecialchars($_SESSION['nouveau_courrier']) ?></div>
+                                </div>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+                    <div class="mt-4 d-flex justify-content-center gap-3">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                            <i class="fas fa-plus me-1"></i>Nouveau
                         </button>
                         <a href="liste_courrierscsa.php" class="btn btn-primary">
-                            <i class="fas fa-list me-1"></i> Voir la liste
+                            <i class="fas fa-list me-1"></i>Liste des courriers
                         </a>
                     </div>
                 </div>
@@ -197,42 +254,83 @@ $formData = [
 
     <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script>
-        // Gestion de l'affichage du nom du fichier
-        document.getElementById('pdf').addEventListener('change', function(e) {
-            const fileName = e.target.files[0]?.name || 'Aucun fichier sélectionné';
-            document.getElementById('file-text').textContent = fileName;
-        });
-
-        // Initialisation de flatpickr pour la date
-        flatpickr("#date", {
-            dateFormat: "Y-m-d",
-            defaultDate: "today",
-            maxDate: "today"
-        });
-
-        // Gestion de la confirmation
-        document.getElementById('confirmSave').addEventListener('click', function() {
-            document.getElementById('courrierForm').submit();
-        });
-
-        // Prévisualisation du numéro dans le modal
-        document.getElementById('nature').addEventListener('change', updateNumeroPreview);
-        document.getElementById('type').addEventListener('change', updateNumeroPreview);
-
-        function updateNumeroPreview() {
-            const nature = document.getElementById('nature').value;
-            const type = document.getElementById('type').value;
-            
-            if (nature && type) {
-                document.getElementById('numeroPreview').textContent = 
-                    `COUR-<?= date('Y') ?>-NNN (${nature === 'arrive' ? 'Arrivé' : 'Départ'} ${type === 'interne' ? 'Interne' : 'Externe'})`;
-            }
-        }
-
-        // Afficher le modal de succès si le paramètre est présent
         document.addEventListener('DOMContentLoaded', function() {
+            // Gestion de l'affichage du nom du fichier
+            const fileInput = document.getElementById('pdf');
+            const fileText = document.getElementById('file-text');
+            const fileInfo = document.getElementById('file-info');
+            
+            fileInput.addEventListener('change', function(e) {
+                if (this.files.length > 0) {
+                    const file = this.files[0];
+                    fileText.textContent = file.name;
+                    fileInfo.textContent = `Taille: ${formatFileSize(file.size)}`;
+                    
+                    // Vérification du type de fichier
+                    if (!file.name.toLowerCase().endsWith('.pdf')) {
+                        alert('Veuillez sélectionner un fichier PDF uniquement.');
+                        this.value = '';
+                        fileText.textContent = 'Glissez-déposez ou cliquez pour choisir un fichier';
+                        fileInfo.textContent = 'PDF uniquement (max 5MB)';
+                    }
+                    
+                    // Vérification de la taille
+                    if (file.size > 5 * 1024 * 1024) { // 5MB
+                        alert('Le fichier est trop volumineux. Taille maximum: 5MB.');
+                        this.value = '';
+                        fileText.textContent = 'Glissez-déposez ou cliquez pour choisir un fichier';
+                        fileInfo.textContent = 'PDF uniquement (max 5MB)';
+                    }
+                }
+            });
+
+            // Formatage de la taille du fichier
+            function formatFileSize(bytes) {
+                if (bytes === 0) return '0 Bytes';
+                const k = 1024;
+                const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+            }
+
+            // Gestion de la confirmation
+            document.getElementById('confirmSave').addEventListener('click', function() {
+                // Valider le formulaire avant soumission
+                const form = document.getElementById('courrierForm');
+                if (form.checkValidity()) {
+                    form.submit();
+                } else {
+                    // Afficher les erreurs de validation
+                    form.reportValidity();
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('confirmModal'));
+                    modal.hide();
+                }
+            });
+
+            // Mise à jour de la prévisualisation
+            function updateNumeroPreview() {
+                const nature = document.getElementById('nature').value;
+                const type = document.getElementById('type').value;
+                const numero = document.getElementById('numero_courrier').value;
+                
+                let previewText = numero;
+                if (nature && type) {
+                    previewText += ` (${nature === 'arrive' ? 'Arrivée' : 'Départ'} ${type === 'interne' ? 'Interne' : 'Externe'})`;
+                }
+                
+                document.getElementById('numeroPreview').textContent = previewText;
+            }
+
+            // Écouter les changements pour mettre à jour la prévisualisation
+            document.getElementById('nature').addEventListener('change', updateNumeroPreview);
+            document.getElementById('type').addEventListener('change', updateNumeroPreview);
+            document.getElementById('numero_courrier').addEventListener('input', updateNumeroPreview);
+
+            // Initialiser la prévisualisation
+            updateNumeroPreview();
+
+            // Afficher le modal de succès si le paramètre est présent
             const urlParams = new URLSearchParams(window.location.search);
             if (urlParams.has('success')) {
                 const successModal = new bootstrap.Modal(document.getElementById('successModal'));
@@ -240,13 +338,39 @@ $formData = [
             }
             
             // Fermer les alertes automatiquement après 5 secondes
-            const alert = document.querySelector('.alert');
-            if (alert) {
+            const alerts = document.querySelectorAll('.alert-modern');
+            alerts.forEach(alert => {
                 setTimeout(() => {
-                    const bsAlert = new bootstrap.Alert(alert);
+                    const bsAlert = bootstrap.Alert.getOrCreateInstance(alert);
                     bsAlert.close();
                 }, 5000);
-            }
+            });
+
+            // Drag and drop pour le fichier
+            const fileLabel = document.getElementById('file-label');
+            
+            fileLabel.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.style.backgroundColor = 'rgba(52, 152, 219, 0.15)';
+                this.style.borderColor = '#2980b9';
+            });
+            
+            fileLabel.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                this.style.backgroundColor = 'rgba(52, 152, 219, 0.05)';
+                this.style.borderColor = '#3498db';
+            });
+            
+            fileLabel.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.style.backgroundColor = 'rgba(52, 152, 219, 0.05)';
+                this.style.borderColor = '#3498db';
+                
+                if (e.dataTransfer.files.length) {
+                    fileInput.files = e.dataTransfer.files;
+                    fileInput.dispatchEvent(new Event('change'));
+                }
+            });
         });
     </script>
 </body>
